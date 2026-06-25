@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Notifications - ParkEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+    <style>
+        :root{--p:#4F46E5;--t:#0D9488;--rose:#E11D48;--green:#16A34A;--bg:#F8FAFC;--white:#fff;--border:#E2E8F0;--txt:#0F172A;--txt2:#334155;--txt3:#64748B;--txt4:#94A3B8;--sb-w:250px;--nb-h:64px;}
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+        a{text-decoration:none;color:inherit;}
+        .sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--white);display:flex;flex-direction:column;z-index:200;overflow-y:auto;border-right:1px solid var(--border);}
+        .sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+        .sb-brand{font-size:1rem;font-weight:800;color:var(--txt);}
+        .sb-body{padding:14px 10px;flex:1;}
+        .sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--txt3);font-size:.83rem;font-weight:500;transition:all .18s;margin-bottom:2px;cursor:pointer;}
+        .sb-link:hover{background:var(--bg);color:var(--txt);}
+        .sb-link.active{background:var(--p);color:#fff;font-weight:700;}
+        .navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+        .main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+        .content{padding:28px;flex:1;max-width:1000px;margin:0 auto;width:100%;}
+        .page-header{margin-bottom:24px;}
+        .page-header h1{font-size:1.5rem;font-weight:800;color:var(--txt);}
+        .page-header p{font-size:.875rem;color:var(--txt4);margin-top:4px;}
+        .notification-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;display:flex;gap:14px;align-items:flex-start;transition:all .2s;cursor:pointer;}
+        .notification-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.1);border-color:var(--p);}
+        .notification-card.unread{background:linear-gradient(135deg,rgba(79,70,229,.05),rgba(13,148,136,.05));border-color:var(--p);}
+        .notif-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+        .notif-booking{background:linear-gradient(135deg,#EEF2FF,#CCFBF1);color:var(--p);}
+        .notif-payment{background:linear-gradient(135deg,#D1FAE5,#F0FDF4);color:var(--green);}
+        .notif-coupon{background:linear-gradient(135deg,#FEF3C7,#FFF7ED);color:#D97706;}
+        .notif-system{background:linear-gradient(135deg,#FEE2E2,#FFF1F2);color:var(--rose);}
+        .notif-content{flex:1;}
+        .notif-title{font-size:.95rem;font-weight:700;color:var(--txt);margin-bottom:4px;}
+        .notif-message{font-size:.825rem;color:var(--txt2);line-height:1.5;margin-bottom:8px;}
+        .notif-meta{display:flex;align-items:center;gap:12px;font-size:.75rem;color:var(--txt4);}
+        .notif-badge{display:inline-flex;align-items:center;gap:4px;background:var(--p);color:#fff;border-radius:20px;padding:2px 8px;font-weight:600;}
+        .notif-actions{display:flex;gap:8px;margin-top:12px;}
+        .btn-small{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;}
+        .btn-small:hover{border-color:var(--p);color:var(--p);}
+        .empty-state{text-align:center;padding:60px 20px;}
+        .empty-icon{font-size:3rem;color:var(--txt4);margin-bottom:12px;}
+        .empty-text{font-size:1rem;color:var(--txt2);margin-bottom:4px;}
+        .empty-sub{font-size:.875rem;color:var(--txt4);}
+        .filters{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
+        .filter-btn{border:1px solid var(--border);background:var(--white);border-radius:8px;padding:8px 14px;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s;}
+        .filter-btn.active{background:var(--p);color:#fff;border-color:var(--p);}
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sb-logo">
+            <div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.9rem;">PE</div>
+            <span class="sb-brand">ParkEase</span>
+        </div>
+        <div class="sb-body">
+            <div class="sb-link" onclick="window.location.href='/dashboard'">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </div>
+            <div class="sb-link" onclick="window.location.href='/user/my-bookings'">
+                <i class="bi bi-calendar-check"></i> My Bookings
+            </div>
+            <div class="sb-link active" onclick="window.location.href='/user/notifications'">
+                <i class="bi bi-bell"></i> Notifications
+                <span style="margin-left:auto;background:var(--p);color:#fff;border-radius:10px;padding:2px 8px;font-size:.7rem;font-weight:700;" th:text="${unreadCount}">0</span>
+            </div>
+            <div class="sb-link" onclick="window.location.href='/user/profile'">
+                <i class="bi bi-person"></i> Profile
+            </div>
+            <div class="sb-link" onclick="window.location.href='/logout'">
+                <i class="bi bi-box-arrow-left"></i> Logout
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <h2 style="font-size:.95rem;font-weight:700;color:var(--txt);">Notifications</h2>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+        <div class="content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>Your Notifications</h1>
+                <p th:text="${unreadCount + ' new message' + (unreadCount != 1 ? 's' : '')}">2 new messages</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters">
+                <button class="filter-btn active" onclick="filterNotifications('all')">All</button>
+                <button class="filter-btn" onclick="filterNotifications('booking')">Bookings</button>
+                <button class="filter-btn" onclick="filterNotifications('payment')">Payments</button>
+                <button class="filter-btn" onclick="filterNotifications('coupon')">Coupons</button>
+                <button class="filter-btn" onclick="filterNotifications('unread')">Unread Only</button>
+            </div>
+
+            <!-- Notifications List -->
+            <div th:if="${notifications.totalElements == 0}" class="empty-state">
+                <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                <div class="empty-text">No Notifications</div>
+                <div class="empty-sub">You're all caught up! No new notifications at this moment.</div>
+            </div>
+
+            <div th:unless="${notifications.totalElements == 0}">
+                <div th:each="notification : ${notifications.content}" 
+                     th:class="'notification-card ' + (notification.status.toString() == 'UNREAD' ? 'unread' : '')"
+                     th:attr="data-type=${notification.type.toString().toLowerCase()}">
+                    
+                    <!-- Icon -->
+                    <div th:switch="${notification.type.toString()}">
+                        <div th:case="'BOOKING'" class="notif-icon notif-booking"><i class="bi bi-calendar-check"></i></div>
+                        <div th:case="'PAYMENT'" class="notif-icon notif-payment"><i class="bi bi-check-circle"></i></div>
+                        <div th:case="'COUPON'" class="notif-icon notif-coupon"><i class="bi bi-ticket-perforated"></i></div>
+                        <div th:case="*" class="notif-icon notif-system"><i class="bi bi-info-circle"></i></div>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="notif-content">
+                        <div class="notif-title" th:text="${notification.title}">Booking Confirmed</div>
+                        <div class="notif-message" th:text="${notification.message}">Your parking slot has been confirmed for tomorrow</div>
+                        <div class="notif-meta">
+                            <span><i class="bi bi-clock"></i> <span th:text="${#temporals.format(notification.createdAt, 'dd-MMM-yyyy HH:mm')}">01-Jan-2026 14:30</span></span>
+                            <span th:if="${notification.status.toString() == 'UNREAD'}" class="notif-badge">NEW</span>
+                        </div>
+                        <div class="notif-actions">
+                            <button class="btn-small" th:onclick="@{'markAsRead(' + notification.id + ')'}">Mark as Read</button>
+                            <button class="btn-small" th:onclick="@{'deleteNotification(' + notification.id + ')'}">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${notifications.totalPages > 1}" style="margin-top:30px;display:flex;gap:8px;justify-content:center;">
+                <a th:if="${notifications.hasPrevious()}" th:href="@{?page={p}(p=${notifications.number-1})}" class="btn-small">Previous</a>
+                <a th:if="${notifications.hasNext()}" th:href="@{?page={p}(p=${notifications.number+1})}" class="btn-small">Next</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function markAsRead(id) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/user/notification/' + id + '/read';
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        function deleteNotification(id) {
+            if (confirm('Delete this notification?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/user/notification/' + id + '/delete';
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        function filterNotifications(type) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.querySelectorAll('.notification-card').forEach(card => {
+                if (type === 'all') {
+                    card.style.display = 'flex';
+                } else if (type === 'unread') {
+                    card.style.display = card.classList.contains('unread') ? 'flex' : 'none';
+                } else {
+                    card.style.display = card.getAttribute('data-type') === type ? 'flex' : 'none';
+                }
+            });
+        }
+
+        // Auto-refresh notifications every 30 seconds
+        setInterval(() => {
+            fetch('/api/user/notifications/unread-count')
+                .then(r => r.text())
+                .then(count => {
+                    const badge = document.querySelector('.sb-link.active span');
+                    if (badge) badge.textContent = count;
+                });
+        }, 30000);
+    </script>
+</body>
+</html>

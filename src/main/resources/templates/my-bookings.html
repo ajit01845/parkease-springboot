@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ParkEase – My Bookings</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+:root {
+  --primary:   #4F46E5;
+  --primary-l: #EEF2FF;
+  --primary-m: #C7D2FE;
+  --teal:      #0D9488;
+  --teal-l:    #CCFBF1;
+  --rose:      #E11D48;
+  --rose-l:    #FFF1F2;
+  --green:     #16A34A;
+  --green-l:   #F0FDF4;
+  --amber:     #D97706;
+  --amber-l:   #FFFBEB;
+  --bg:        #F8FAFC;
+  --white:     #FFFFFF;
+  --border:    #E2E8F0;
+  --txt:       #0F172A;
+  --txt2:      #334155;
+  --txt3:      #64748B;
+  --txt4:      #94A3B8;
+  --sb-w:      250px;
+  --nb-h:      64px;
+  --shadow:    0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:#F1F5F9;} ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.sb-gem{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;flex-shrink:0;}
+.sb-brand{font-size:1.05rem;font-weight:800;color:var(--txt);} .sb-brand span{color:var(--primary);}
+.sb-body{padding:16px 10px;flex:1;}
+.sb-sec{font-size:.6rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.12em;padding:0 10px;margin:18px 0 6px;}
+.sb-sec:first-child{margin-top:0;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--txt3);font-size:.84rem;font-weight:500;transition:all .18s;margin-bottom:2px;}
+.sb-link i{font-size:.95rem;width:18px;text-align:center;}
+.sb-link:hover{background:var(--bg);color:var(--txt);}
+.sb-link.active{background:var(--primary-l);color:var(--primary);font-weight:600;}
+.sb-link.danger:hover{background:var(--rose-l);color:var(--rose);}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;flex-shrink:0;}
+.sb-fn{font-size:.8rem;font-weight:600;color:var(--txt);} .sb-fr{font-size:.62rem;color:var(--txt4);}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px;z-index:100;box-shadow:var(--shadow);}
+.nb-title{font-size:.9rem;font-weight:700;color:var(--txt);}
+.nb-crumb{font-size:.73rem;color:var(--txt4);} .nb-crumb .cur{color:var(--primary);font-weight:600;}
+.nb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nb-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;}
+.nb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;}
+.nb-name{font-size:.82rem;font-weight:600;color:var(--txt);}
+.btn-logout{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;color:var(--rose);cursor:pointer;transition:all .18s;}
+.btn-logout:hover{background:var(--rose-l);border-color:var(--rose);}
+
+/* LAYOUT */
+.main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+.content{padding:28px;flex:1;}
+.ph{margin-bottom:24px;}
+.ph h2{font-size:1.4rem;font-weight:800;color:var(--txt);letter-spacing:-.03em;margin-bottom:4px;}
+.ph .sub{font-size:.77rem;color:var(--txt4);}
+
+/* ALERTS */
+.alert{padding:13px 16px;border-radius:10px;font-size:.84rem;font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+.alert-success{background:var(--green-l);color:var(--green);border:1.5px solid #BBF7D0;}
+.alert-error{background:var(--rose-l);color:var(--rose);border:1.5px solid #FECACA;}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);}
+.stat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.si-blue{background:var(--primary-l);}
+.si-green{background:var(--green-l);}
+.si-amber{background:var(--amber-l);}
+.si-red{background:var(--rose-l);}
+.stat-val{font-size:1.6rem;font-weight:800;color:var(--txt);font-family:'JetBrains Mono',monospace;line-height:1;}
+.stat-lbl{font-size:.73rem;color:var(--txt4);margin-top:3px;}
+
+/* FILTER / SEARCH BAR */
+.filter-bar{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;box-shadow:var(--shadow);}
+.search-wrap{flex:1;min-width:200px;position:relative;}
+.search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--txt4);font-size:.85rem;}
+.search-input{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:8px 12px 8px 34px;font-size:.84rem;font-family:'Inter',sans-serif;color:var(--txt);background:var(--bg);outline:none;transition:all .18s;}
+.search-input:focus{border-color:var(--primary);background:var(--white);box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+.filter-chips{display:flex;gap:7px;flex-wrap:wrap;}
+.chip{border:1.5px solid var(--border);border-radius:20px;padding:5px 14px;font-size:.74rem;font-weight:600;cursor:pointer;transition:all .18s;background:var(--bg);color:var(--txt3);}
+.chip:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-l);}
+.chip.active{border-color:var(--primary);color:var(--primary);background:var(--primary-l);}
+.chip.confirmed.active{border-color:var(--green);color:var(--green);background:var(--green-l);}
+.chip.pending.active{border-color:var(--amber);color:var(--amber);background:var(--amber-l);}
+.chip.cancelled.active{border-color:var(--rose);color:var(--rose);background:var(--rose-l);}
+.chip.completed.active{border-color:var(--teal);color:var(--teal);background:var(--teal-l);}
+.btn-new-booking{display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:.84rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;white-space:nowrap;text-decoration:none;box-shadow:0 3px 10px rgba(79,70,229,.3);transition:all .2s;}
+.btn-new-booking:hover{transform:translateY(-1px);color:#fff;}
+
+/* BOOKINGS CONTAINER */
+.bookings-wrap{display:flex;flex-direction:column;gap:14px;}
+
+/* BOOKING CARD */
+.booking-card{background:var(--white);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;transition:all .2s;}
+.booking-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px);}
+.booking-card.confirmed{border-left:4px solid var(--green);}
+.booking-card.pending{border-left:4px solid var(--amber);}
+.booking-card.cancelled{border-left:4px solid var(--rose);opacity:.75;}
+.booking-card.completed{border-left:4px solid var(--teal);}
+
+.bc-main{padding:16px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.bc-slot{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex-shrink:0;box-shadow:0 4px 12px rgba(79,70,229,.25);}
+.bc-slot .sl{font-size:.55rem;font-weight:700;opacity:.7;}
+.bc-slot .sn{font-size:1rem;font-weight:800;font-family:'JetBrains Mono',monospace;}
+.bc-info{flex:1;min-width:0;}
+.bc-ref{font-size:.9rem;font-weight:700;color:var(--txt);margin-bottom:2px;}
+.bc-meta{font-size:.76rem;color:var(--txt4);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.bc-meta span{display:flex;align-items:center;gap:4px;}
+
+.bc-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0;}
+.bc-amount{font-size:1.1rem;font-weight:800;color:var(--primary);font-family:'JetBrains Mono',monospace;}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:3px 10px;font-size:.7rem;font-weight:700;}
+.badge-confirmed{background:var(--green-l);color:var(--green);border:1px solid #BBF7D0;}
+.badge-pending{background:var(--amber-l);color:var(--amber);border:1px solid #FDE68A;}
+.badge-cancelled{background:var(--rose-l);color:var(--rose);border:1px solid #FECACA;}
+.badge-completed{background:var(--teal-l);color:var(--teal);border:1px solid #99F6E4;}
+
+/* BOOKING DETAILS (expand) */
+.bc-details{border-top:1px dashed var(--border);padding:14px 20px;display:none;background:var(--bg);}
+.bc-details.show{display:block;}
+.details-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px;}
+.dg-item .dg-label{font-size:.65rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;}
+.dg-item .dg-value{font-size:.84rem;font-weight:600;color:var(--txt);font-family:'JetBrains Mono',monospace;}
+
+.bc-actions{display:flex;gap:9px;flex-wrap:wrap;}
+.btn-action{display:flex;align-items:center;gap:6px;border-radius:8px;padding:7px 14px;font-size:.79rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:all .18s;border:none;}
+.btn-pay-now{background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;box-shadow:0 3px 10px rgba(79,70,229,.25);}
+.btn-pay-now:hover{transform:translateY(-1px);}
+.btn-cancel{background:var(--rose-l);color:var(--rose);border:1px solid #FECACA!important;}
+.btn-cancel:hover{background:var(--rose);color:#fff;}
+.btn-exit{background:var(--green-l);color:var(--green);border:1px solid #BBF7D0!important;}
+.btn-exit:hover{background:var(--green);color:#fff;}
+
+/* EXPAND TOGGLE */
+.btn-expand{background:none;border:none;cursor:pointer;color:var(--txt4);padding:4px 8px;border-radius:6px;transition:all .18s;font-size:.8rem;display:flex;align-items:center;gap:4px;}
+.btn-expand:hover{background:var(--bg);color:var(--primary);}
+
+/* EMPTY STATE */
+.empty-state{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:60px 40px;text-align:center;box-shadow:var(--shadow);}
+.empty-icon{font-size:4rem;margin-bottom:16px;}
+.empty-state h3{font-size:1.1rem;font-weight:700;color:var(--txt);margin-bottom:8px;}
+.empty-state p{font-size:.84rem;color:var(--txt4);margin-bottom:20px;}
+.btn-book{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border-radius:10px;padding:12px 24px;font-size:.88rem;font-weight:700;text-decoration:none;transition:all .2s;box-shadow:0 4px 14px rgba(79,70,229,.3);}
+.btn-book:hover{transform:translateY(-2px);color:#fff;}
+
+.footer{background:var(--white);border-top:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;}
+.footer-copy{font-size:.76rem;color:var(--txt4);} .footer-copy strong{color:var(--primary);}
+
+@media(max-width:992px){.stats-row{grid-template-columns:1fr 1fr;}.details-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){:root{--sb-w:0px;}.sidebar{display:none;}.navbar{left:0;}.content{padding:16px;}.stats-row{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem">🅿</div>
+    <div>
+      <div class="sb-brand">Park<span>Ease</span></div>
+      <div style="font-size:.6rem;color:var(--txt4)">Parking Management</div>
+    </div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Main Menu</div>
+    <a href="/user/dashboard"        class="sb-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a href="/user/book-parking"     class="sb-link"><i class="bi bi-p-circle-fill"></i> Book Parking</a>
+    <a href="/user/my-bookings"      class="sb-link active"><i class="bi bi-card-list"></i> My Bookings</a>
+    <a href="/user/parking-location" class="sb-link"><i class="bi bi-geo-alt-fill"></i> Parking Map</a>
+    <a href="/user/monthly-pass"     class="sb-link"><i class="bi bi-ticket-perforated-fill"></i> Monthly Pass</a>
+    <a href="/user/parking-exit"     class="sb-link"><i class="bi bi-door-open-fill"></i> Parking Exit</a>
+    <div class="sb-sec">Account</div>
+    <a href="/user/profile"  class="sb-link"><i class="bi bi-person-circle"></i> My Profile</a>
+    <a href="/user/contact"  class="sb-link"><i class="bi bi-headset"></i> Contact Us</a>
+    <a href="/logout"        class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+    <div>
+      <div class="sb-fn" th:text="${user.name}">Ajit Kumar</div>
+      <div class="sb-fr" th:text="${user.role}">USER</div>
+    </div>
+  </div>
+</aside>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div>
+    <div class="nb-title"><i class="bi bi-card-list me-2" style="color:var(--primary)"></i>My Bookings</div>
+    <div class="nb-crumb"><a href="/user/dashboard" style="color:var(--txt4)">Home</a> › <span class="cur">My Bookings</span></div>
+  </div>
+  <div class="nb-right">
+    <div class="nb-chip">
+      <div class="nb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+      <span class="nb-name" th:text="${user.name}">Ajit Kumar</span>
+    </div>
+    <a href="/logout" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+</nav>
+
+<main class="main">
+<div class="content">
+
+  <!-- Alerts -->
+  <div class="alert alert-success" th:if="${success}" style="display:flex;">
+    <i class="bi bi-check-circle-fill"></i><span th:text="${success}">Success</span>
+  </div>
+  <div class="alert alert-error" th:if="${error}" style="display:flex;">
+    <i class="bi bi-exclamation-circle-fill"></i><span th:text="${error}">Error</span>
+  </div>
+
+  <div class="ph">
+    <h2><i class="bi bi-card-list me-2" style="color:var(--primary)"></i>My Bookings</h2>
+    <div class="sub">Track all your parking reservations in one place</div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon si-blue"><i class="bi bi-calendar-check" style="color:var(--primary)"></i></div>
+      <div>
+        <div class="stat-val" th:text="${bookings.size()}">0</div>
+        <div class="stat-lbl">Total Bookings</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon si-green"><i class="bi bi-check-circle-fill" style="color:var(--green)"></i></div>
+      <div>
+        <div class="stat-val" th:text="${active}">0</div>
+        <div class="stat-lbl">Confirmed</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon si-amber"><i class="bi bi-clock-fill" style="color:var(--amber)"></i></div>
+      <div>
+        <div class="stat-val" th:text="${pending}">0</div>
+        <div class="stat-lbl">Pending</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon si-red"><i class="bi bi-x-circle-fill" style="color:var(--rose)"></i></div>
+      <div>
+        <div class="stat-val" th:text="${cancelled}">0</div>
+        <div class="stat-lbl">Cancelled</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search by slot, vehicle, date..."/>
+    </div>
+    <div class="filter-chips">
+      <div class="chip active" onclick="filterBy('ALL',this)">All</div>
+      <div class="chip confirmed" onclick="filterBy('ACTIVE',this)"><i class="bi bi-check-circle-fill me-1"></i>Active</div>
+      <div class="chip pending"   onclick="filterBy('PENDING_PAYMENT',this)"><i class="bi bi-credit-card me-1"></i>Pay Now</div>
+      <div class="chip completed" onclick="filterBy('COMPLETED',this)"><i class="bi bi-flag-fill me-1"></i>Completed</div>
+      <div class="chip cancelled" onclick="filterBy('CANCELLED',this)"><i class="bi bi-x-circle-fill me-1"></i>Cancelled</div>
+    </div>
+    <a href="/user/book-parking" class="btn-new-booking">
+      <i class="bi bi-plus-circle-fill"></i> New Booking
+    </a>
+  </div>
+
+  <!-- BOOKINGS LIST -->
+  <div class="bookings-wrap" id="bookingsList">
+
+    <!-- Empty state -->
+    <div class="empty-state" th:if="${bookings.empty}">
+      <div class="empty-icon">🅿️</div>
+      <h3>No Bookings Yet</h3>
+      <p>You haven't made any parking reservations. Book your first slot now!</p>
+      <a href="/user/book-parking" class="btn-book">
+        <i class="bi bi-p-circle-fill"></i> Book Parking Now
+      </a>
+    </div>
+
+    <!-- Booking cards -->
+    <div th:each="booking : ${bookings}"
+         th:id="'bc-' + ${booking.id}"
+         th:class="'booking-card ' + ${#strings.toLowerCase(booking.status.toString())}"
+         th:data-status="${booking.status}"
+         th:data-slot="${booking.slotNumber}"
+         th:data-vehicle="${booking.vehicleNumber}"
+         th:data-date="${booking.bookingDate}">
+
+      <div class="bc-main">
+        <!-- Slot badge -->
+        <div class="bc-slot">
+          <span class="sl">SLOT</span>
+          <span class="sn" th:text="${booking.slotNumber}">S4</span>
+        </div>
+
+        <!-- Info -->
+        <div class="bc-info">
+          <div class="bc-ref">
+            Booking <span th:text="'#PK-' + ${booking.id}" style="color:var(--primary)">#PK-1</span>
+          </div>
+          <div class="bc-meta">
+            <span><i class="bi bi-calendar3"></i> <span th:text="${booking.bookingDate}">2026-05-01</span></span>
+            <span><i class="bi bi-clock"></i> <span th:text="${booking.startTime + ' – ' + booking.endTime}">09:00 – 11:00</span></span>
+            <span><i class="bi bi-car-front-fill"></i> <span th:text="${booking.vehicleNumber}">MH12AB1234</span></span>
+          </div>
+        </div>
+
+        <!-- Right: amount + status + expand -->
+        <div class="bc-right">
+          <div class="bc-amount" th:text="'₹' + ${booking.amount}">₹70</div>
+          <div>
+            <span th:switch="${booking.status.toString()}">
+              <span th:case="'ACTIVE'"          class="badge badge-confirmed"><i class="bi bi-check-circle-fill"></i> Active</span>
+              <span th:case="'PENDING_PAYMENT'" class="badge badge-pending"><i class="bi bi-credit-card"></i> Pay Now</span>
+              <span th:case="'BOOKED'"          class="badge badge-pending"><i class="bi bi-clock-fill"></i> Awaiting Payment</span>
+              <span th:case="'CANCELLED'"       class="badge badge-cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
+              <span th:case="'COMPLETED'"       class="badge badge-completed"><i class="bi bi-flag-fill"></i> Completed</span>
+              <span th:case="*"                 class="badge badge-pending"><i class="bi bi-hourglass"></i> Pending</span>
+            </span>
+          </div>
+          <button class="btn-expand" th:onclick="'toggleDetails(' + ${booking.id} + ')'" >
+            <i class="bi bi-chevron-down" th:id="'chevron-' + ${booking.id}"></i> Details
+          </button>
+        </div>
+      </div>
+
+      <!-- Expandable details -->
+      <div class="bc-details" th:id="'det-' + ${booking.id}">
+        <div class="details-grid">
+          <div class="dg-item">
+            <div class="dg-label">📅 Date</div>
+            <div class="dg-value" th:text="${booking.bookingDate}">2026-05-01</div>
+          </div>
+          <div class="dg-item">
+            <div class="dg-label">⏰ Start Time</div>
+            <div class="dg-value" th:text="${booking.startTime}">09:00</div>
+          </div>
+          <div class="dg-item">
+            <div class="dg-label">⏰ End Time</div>
+            <div class="dg-value" th:text="${booking.endTime}">11:00</div>
+          </div>
+          <div class="dg-item">
+            <div class="dg-label">🚗 Vehicle</div>
+            <div class="dg-value" th:text="${booking.vehicleNumber}">MH12AB1234</div>
+          </div>
+          <div class="dg-item">
+            <div class="dg-label">💰 Amount</div>
+            <div class="dg-value" style="color:var(--primary)" th:text="'₹' + ${booking.amount}">₹70</div>
+          </div>
+          <div class="dg-item" th:if="${booking.discount > 0}">
+            <div class="dg-label">🎉 Discount</div>
+            <div class="dg-value" style="color:var(--green)" th:text="'−₹' + ${booking.discount}">−₹10</div>
+          </div>
+          <div class="dg-item" th:if="${booking.couponCode != null}">
+            <div class="dg-label">🎟️ Coupon</div>
+            <div class="dg-value" th:text="${booking.couponCode}">PARK20</div>
+          </div>
+          <div class="dg-item">
+            <div class="dg-label">📋 Booked On</div>
+            <div class="dg-value" th:text="${#temporals.format(booking.createdAt, 'dd MMM yyyy')}">01 May 2026</div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="bc-actions">
+          <!-- Complete Payment (PENDING_PAYMENT or legacy BOOKED) -->
+          <a th:if="${booking.status.toString() == 'PENDING_PAYMENT' or booking.status.toString() == 'BOOKED'}"
+             th:href="@{/user/payment/{id}(id=${booking.id})}"
+             class="btn-action btn-pay-now">
+            <i class="bi bi-credit-card-fill"></i> Complete Payment
+          </a>
+          <!-- Cancel pending payment -->
+          <form th:if="${booking.status.toString() == 'PENDING_PAYMENT' or booking.status.toString() == 'BOOKED'}"
+                th:action="@{/user/cancel-payment/{id}(id=${booking.id})}" method="post"
+                onsubmit="return confirm('Cancel this booking? The slot will be released.')">
+            <button type="submit" class="btn-action btn-cancel">
+              <i class="bi bi-x-circle-fill"></i> Cancel
+            </button>
+          </form>
+          <!-- View Receipt (ACTIVE + payment exists) -->
+          <a th:if="${booking.status.toString() == 'ACTIVE' and booking.payment != null}"
+             th:href="@{/user/payment-success/{id}(id=${booking.payment.id})}"
+             class="btn-action" style="background:var(--green-l);color:var(--green);border:1.5px solid #BBF7D0;">
+            <i class="bi bi-receipt"></i> View Receipt
+          </a>
+          <!-- Cancel active booking -->
+          <form th:if="${booking.status.toString() == 'ACTIVE'}"
+                th:action="@{/user/cancel-booking/{id}(id=${booking.id})}" method="post"
+                onsubmit="return confirm('Are you sure you want to cancel this booking?')">
+            <button type="submit" class="btn-action btn-cancel">
+              <i class="bi bi-x-circle-fill"></i> Cancel
+            </button>
+          </form>
+          <!-- Parking Exit (ACTIVE only) -->
+          <a th:if="${booking.status.toString() == 'ACTIVE'}"
+             href="/user/parking-exit"
+             class="btn-action btn-exit">
+            <i class="bi bi-door-open-fill"></i> Record Exit
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+<footer class="footer">
+  <div class="footer-copy">&copy; 2026 <strong>ParkEase</strong> · Designed by <strong>Ajit</strong></div>
+</footer>
+</main>
+
+<script>
+function toggleDetails(id) {
+  const det = document.getElementById('det-' + id);
+  const chev = document.getElementById('chevron-' + id);
+  det.classList.toggle('show');
+  chev.style.transform = det.classList.contains('show') ? 'rotate(180deg)' : '';
+  chev.style.transition = 'transform .2s';
+}
+
+let currentFilter = 'ALL';
+function filterBy(status, el) {
+  document.querySelectorAll('.filter-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = status;
+  applyFilters();
+}
+
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.booking-card').forEach(card => {
+    const matchStatus = currentFilter === 'ALL' || card.dataset.status === currentFilter;
+    const matchSearch = !q ||
+      card.dataset.slot?.toLowerCase().includes(q) ||
+      card.dataset.vehicle?.toLowerCase().includes(q) ||
+      card.dataset.date?.includes(q);
+    card.style.display = (matchStatus && matchSearch) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

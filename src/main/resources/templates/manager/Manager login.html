@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ParkEase Manager – Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+:root{--t:#0D9488;--td:#0F766E;--tl:#CCFBF1;--tm:#99F6E4;--p:#4F46E5;--rose:#E11D48;--rose-l:#FFF1F2;--bg:#F0FDFA;--white:#fff;--border:#E2E8F0;--txt:#0F172A;--txt2:#334155;--txt3:#64748B;--txt4:#94A3B8;--dark:#0C1A18;--shadow-md:0 4px 24px rgba(13,148,136,.15);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+a{text-decoration:none;color:inherit;}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(135deg,#0C1A18 0%,#0F2D29 40%,#0F766E 100%);z-index:-2;}
+body::after{content:'';position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%2399F6E4' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");z-index:-1;}
+.back-link{position:fixed;top:20px;left:20px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 14px;color:#fff;font-size:.8rem;font-weight:600;transition:all .2s;}
+.back-link:hover{background:rgba(255,255,255,.2);color:#fff;}
+.login-wrap{width:100%;max-width:430px;padding:20px;}
+.card{background:rgba(255,255,255,.97);border-radius:20px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.1);}
+.card-head{background:linear-gradient(135deg,var(--dark),var(--td));padding:32px 36px 28px;text-align:center;position:relative;overflow:hidden;}
+.card-head::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(153,246,228,.1);border-radius:50%;}
+.card-head::after{content:'';position:absolute;bottom:-20px;left:-20px;width:80px;height:80px;background:rgba(13,148,136,.2);border-radius:50%;}
+.logo{width:62px;height:62px;background:rgba(255,255,255,.15);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:1.7rem;border:2px solid rgba(255,255,255,.2);position:relative;z-index:1;}
+.head-title{font-size:1.3rem;font-weight:800;color:#fff;letter-spacing:-.03em;position:relative;z-index:1;}
+.head-sub{font-size:.77rem;color:rgba(255,255,255,.55);margin-top:4px;position:relative;z-index:1;}
+.badge{display:inline-flex;align-items:center;gap:5px;background:rgba(153,246,228,.2);border:1px solid rgba(153,246,228,.3);border-radius:20px;padding:4px 12px;font-size:.65rem;font-weight:700;color:var(--tm);letter-spacing:.08em;margin-top:10px;position:relative;z-index:1;}
+.dot{width:6px;height:6px;background:var(--tm);border-radius:50%;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.8);}}
+.role-chips{display:flex;justify-content:center;gap:8px;margin-top:14px;position:relative;z-index:1;}
+.chip{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:5px 14px;font-size:.68rem;font-weight:600;color:rgba(255,255,255,.6);}
+.chip.on{background:rgba(13,148,136,.3);border-color:rgba(153,246,228,.4);color:var(--tm);}
+.card-body{padding:28px 36px 32px;}
+.alert{display:flex;align-items:center;gap:8px;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:.81rem;font-weight:600;}
+.alert.error{background:var(--rose-l);color:var(--rose);border:1px solid #FECACA;}
+.alert.success{background:var(--tl);color:var(--td);border:1px solid var(--tm);}
+.form-group{margin-bottom:18px;}
+.form-label{display:block;font-size:.72rem;font-weight:700;color:var(--txt2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;}
+.inp-wrap{position:relative;}
+.inp-wrap .icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--txt4);font-size:.9rem;pointer-events:none;}
+.form-ctrl{width:100%;border:1.5px solid var(--border);border-radius:11px;padding:11px 13px 11px 40px;font-size:.88rem;font-family:'Inter',sans-serif;color:var(--txt);background:#F8FAFC;outline:none;transition:all .18s;}
+.form-ctrl:focus{border-color:var(--t);background:#fff;box-shadow:0 0 0 3px rgba(13,148,136,.1);}
+.toggle-pw{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--txt4);cursor:pointer;font-size:.9rem;padding:0;}
+.divider{display:flex;align-items:center;gap:10px;margin:6px 0 18px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.divider span{font-size:.67rem;font-weight:600;color:var(--txt4);letter-spacing:.06em;}
+.btn-login{width:100%;background:linear-gradient(135deg,var(--t),var(--td));color:#fff;border:none;border-radius:11px;padding:13px;font-size:.93rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(13,148,136,.35);transition:all .22s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(13,148,136,.45);}
+.card-foot{display:flex;justify-content:space-between;margin-top:20px;}
+.card-foot a{font-size:.75rem;color:var(--t);font-weight:600;}
+.card-foot a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<a href="/" class="back-link"><i class="bi bi-arrow-left"></i> Home</a>
+
+<div class="login-wrap">
+  <div class="card">
+    <div class="card-head">
+      <div class="logo">🛡️</div>
+      <div class="head-title">ParkEase Manager</div>
+      <div class="head-sub">Parking Operations Control Panel</div>
+      <div class="badge"><div class="dot"></div> MANAGER ACCESS</div>
+      <div class="role-chips">
+        <a href="/login"       class="chip"><i class="bi bi-person"></i> User</a>
+        <div                   class="chip on"><i class="bi bi-shield-check"></i> Manager</div>
+        <a href="/admin/login" class="chip"><i class="bi bi-gear"></i> Admin</a>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div th:if="${error}"   class="alert error"><i class="bi bi-exclamation-circle-fill"></i><span th:text="${error}">Error</span></div>
+      <div th:if="${success}" class="alert success"><i class="bi bi-check-circle-fill"></i><span th:text="${success}">Success</span></div>
+
+      <form th:action="@{/manager/login}" method="post">
+        <div class="form-group">
+          <label class="form-label">Manager Email</label>
+          <div class="inp-wrap">
+            <i class="bi bi-envelope-fill icon"></i>
+            <input type="email" name="email" class="form-ctrl" placeholder="manager@parkease.com" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="inp-wrap">
+            <i class="bi bi-lock-fill icon"></i>
+            <input type="password" name="password" id="pw" class="form-ctrl" placeholder="Enter your password" required/>
+            <button type="button" class="toggle-pw" onclick="togglePw()"><i class="bi bi-eye" id="eye"></i></button>
+          </div>
+        </div>
+        <div class="divider"><span>SECURE LOGIN</span></div>
+        <button type="submit" class="btn-login">
+          <i class="bi bi-shield-lock-fill"></i> Sign In to Manager Panel
+        </button>
+      </form>
+
+      <div class="card-foot">
+        <a href="/admin/login"><i class="bi bi-gear"></i> Admin Portal</a>
+        <a href="/login"><i class="bi bi-person"></i> User Portal</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePw(){
+  const pw=document.getElementById('pw'),eye=document.getElementById('eye');
+  if(pw.type==='password'){pw.type='text';eye.className='bi bi-eye-slash';}
+  else{pw.type='password';eye.className='bi bi-eye';}
+}
+</script>
+</body>
+</html>

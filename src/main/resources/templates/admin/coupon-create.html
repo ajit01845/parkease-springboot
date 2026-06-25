@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${coupon.id != null ? 'Edit Coupon' : 'Create Coupon'} + ' - ParkEase Admin'">Create Coupon - ParkEase Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+    <style>
+        :root{--p:#4F46E5;--pd:#3730A3;--t:#0D9488;--rose:#E11D48;--green:#16A34A;--bg:#F8FAFC;--white:#fff;--border:#E2E8F0;--txt:#0F172A;--txt2:#334155;--txt3:#64748B;--txt4:#94A3B8;--dark:#0C0F1A;--sb-w:260px;--nb-h:64px;}
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+        a{text-decoration:none;color:inherit;}
+
+        /* SIDEBAR */
+        .sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--dark);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+        .sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);}
+        .sb-gem{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:1rem;color:#fff;flex-shrink:0;}
+        .sb-brand{font-size:1rem;font-weight:800;color:#fff;}
+        .sb-admin-tag{font-size:.58rem;background:rgba(79,70,229,.3);color:#C7D2FE;border-radius:6px;padding:2px 7px;font-weight:700;letter-spacing:.06em;margin-top:2px;}
+        .sb-body{padding:14px 10px;flex:1;}
+        .sb-sec{font-size:.58rem;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.14em;padding:0 12px;margin:16px 0 5px;}
+        .sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:rgba(255,255,255,.55);font-size:.83rem;font-weight:500;transition:all .18s;margin-bottom:2px;}
+        .sb-link i{font-size:.9rem;width:18px;text-align:center;}
+        .sb-link:hover{background:rgba(255,255,255,.08);color:#fff;}
+        .sb-link.active{background:rgba(79,70,229,.35);color:#fff;font-weight:700;}
+        .sb-link.danger:hover{background:rgba(225,29,72,.2);color:#FB7185;}
+        .sb-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+        .sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;}
+        .sb-fn{font-size:.8rem;font-weight:600;color:#fff;} .sb-fr{font-size:.6rem;color:rgba(255,255,255,.4);}
+
+        /* NAVBAR */
+        .navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+        .nb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+        .nb-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;}
+        .nb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;}
+        .nb-role{font-size:.6rem;background:#FEF3C7;color:#D97706;border-radius:20px;padding:2px 8px;font-weight:700;}
+        .btn-logout{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;color:var(--rose);cursor:pointer;transition:all .18s;}
+        .btn-logout:hover{background:#FFF1F2;border-color:var(--rose);}
+
+        /* MAIN */
+        .main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+        .content{padding:28px;flex:1;max-width:920px;margin:0 auto;width:100%;}
+
+        /* ALERT */
+        .alert{display:flex;align-items:center;gap:10px;border-radius:10px;padding:11px 15px;margin-bottom:18px;font-size:.81rem;font-weight:600;}
+        .alert.error{background:#FFF1F2;color:var(--rose);border:1px solid #FECACA;}
+
+        /* PAGE HEADER */
+        .page-header{margin-bottom:28px;}
+        .page-header h1{font-size:1.65rem;font-weight:800;color:var(--txt);display:flex;align-items:center;gap:10px;}
+        .page-header p{color:var(--txt4);margin-top:5px;font-size:.875rem;}
+
+        /* FORM CARD */
+        .form-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:28px;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:22px;}
+        .section-title{font-size:.9rem;font-weight:700;color:var(--txt);margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+        .section-title i{color:var(--p);}
+        .form-section{margin-bottom:30px;}
+        .form-section:last-of-type{margin-bottom:0;}
+        .form-group{margin-bottom:18px;}
+        .form-label{display:block;font-size:.78rem;font-weight:700;color:var(--txt2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.05em;}
+        .form-label .required{color:var(--rose);}
+        .form-input,.form-textarea{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:11px 14px;font-size:.875rem;font-family:'Inter',sans-serif;color:var(--txt);background:var(--white);outline:none;transition:all .2s;}
+        .form-input:focus,.form-textarea:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(79,70,229,.08);}
+        .form-textarea{resize:vertical;min-height:90px;}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+        @media(max-width:640px){.form-row{grid-template-columns:1fr;}}
+        .form-hint{font-size:.74rem;color:var(--txt4);margin-top:5px;}
+        .input-prefix{position:relative;}
+        .input-prefix input{padding-left:28px;}
+        .input-prefix .prefix-sym{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--txt3);font-size:.85rem;}
+
+        /* PRESET BUTTONS */
+        .preset-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+        .preset-btn{border:1.5px solid var(--border);background:var(--white);border-radius:8px;padding:7px 14px;font-size:.78rem;font-weight:600;color:var(--txt2);cursor:pointer;transition:all .2s;}
+        .preset-btn:hover{border-color:var(--p);color:var(--p);}
+
+        /* TOGGLE */
+        .toggle-group{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--bg);border-radius:10px;border:1px solid var(--border);}
+        .toggle-switch{width:48px;height:26px;background:var(--border);border-radius:13px;position:relative;cursor:pointer;transition:all .22s;flex-shrink:0;}
+        .toggle-switch.active{background:var(--green);}
+        .toggle-switch::after{content:'';position:absolute;width:22px;height:22px;background:#fff;border-radius:50%;top:2px;left:2px;transition:all .22s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+        .toggle-switch.active::after{left:24px;}
+
+        /* INFO BOX */
+        .info-box{background:linear-gradient(135deg,rgba(79,70,229,.05),rgba(13,148,136,.04));border-left:4px solid var(--p);border-radius:9px;padding:14px 16px;margin-bottom:22px;display:flex;gap:12px;align-items:flex-start;}
+        .info-box i{color:var(--p);font-size:1.1rem;margin-top:1px;flex-shrink:0;}
+        .info-box p{font-size:.83rem;color:var(--txt2);line-height:1.55;}
+
+        /* ACTION BUTTONS */
+        .form-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:28px;padding-top:24px;border-top:1px solid var(--border);}
+        .btn{border:none;border-radius:9px;padding:11px 22px;font-size:.875rem;font-weight:700;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;}
+        .btn-primary{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.28);}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(79,70,229,.38);}
+        .btn-secondary{background:var(--white);border:1.5px solid var(--border);color:var(--txt2);}
+        .btn-secondary:hover{border-color:var(--p);color:var(--p);}
+    </style>
+</head>
+<body>
+
+<!-- ═════════════════════════════ SIDEBAR ═════════════════════════════ -->
+<aside class="sidebar">
+    <div class="sb-logo">
+        <div class="sb-gem">🅿</div>
+        <div>
+            <div class="sb-brand">ParkEase</div>
+            <div class="sb-admin-tag">ADMIN PANEL</div>
+        </div>
+    </div>
+    <div class="sb-body">
+        <div class="sb-sec">Main</div>
+        <a href="/admin/dashboard"     class="sb-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="/admin/users"         class="sb-link"><i class="bi bi-people-fill"></i> Manage Users</a>
+        <a href="/admin/slots"         class="sb-link"><i class="bi bi-grid-3x3-gap-fill"></i> Parking Slots</a>
+        <a href="/admin/bookings"      class="sb-link"><i class="bi bi-card-list"></i> Bookings</a>
+        <a href="/admin/payments"      class="sb-link"><i class="bi bi-credit-card-fill"></i> Payments</a>
+        <a href="/admin/coupons"       class="sb-link active"><i class="bi bi-ticket-perforated-fill"></i> Coupons</a>
+        <a href="/admin/reports"       class="sb-link"><i class="bi bi-bar-chart-line-fill"></i> Reports</a>
+        <a href="/admin/notifications" class="sb-link"><i class="bi bi-bell-fill"></i> Notifications</a>
+        <a href="/admin/profile"       class="sb-link"><i class="bi bi-person-gear-fill"></i> Admin Profile</a>
+        <div class="sb-sec">System</div>
+        <a href="/admin/logout"        class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+    </div>
+    <div class="sb-foot">
+        <div class="sb-av" th:text="${#strings.substring(admin.name,0,1).toUpperCase()}">A</div>
+        <div>
+            <div class="sb-fn" th:text="${admin.name}">Admin</div>
+            <div class="sb-fr">Administrator</div>
+        </div>
+    </div>
+</aside>
+
+<!-- ═════════════════════════════ NAVBAR ═════════════════════════════ -->
+<nav class="navbar">
+    <div>
+        <div style="font-size:.9rem;font-weight:700;color:var(--txt);" th:text="${coupon.id != null ? 'Edit Coupon' : 'Create New Coupon'}">Create New Coupon</div>
+        <div style="font-size:.72rem;color:var(--txt4);"><a href="/admin/dashboard" style="color:var(--txt4)">Admin</a> › <a href="/admin/coupons" style="color:var(--txt4)">Coupons</a> › <span style="color:var(--p);font-weight:600;" th:text="${coupon.id != null ? 'Edit' : 'Create'}">Create</span></div>
+    </div>
+    <div class="nb-right">
+        <div class="nb-chip">
+            <div class="nb-av" th:text="${#strings.substring(admin.name,0,1).toUpperCase()}">A</div>
+            <span style="font-size:.82rem;font-weight:600;" th:text="${admin.name}">Admin</span>
+            <span class="nb-role">ADMIN</span>
+        </div>
+        <a href="/admin/logout" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </div>
+</nav>
+
+<!-- ═════════════════════════════ MAIN ═════════════════════════════ -->
+<main class="main">
+    <div class="content">
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>
+                <i class="bi bi-ticket-perforated-fill" style="color:var(--p);"></i>
+                <span th:text="${coupon.id != null ? 'Edit Coupon' : 'Create New Coupon'}">Create New Coupon</span>
+            </h1>
+            <p>Set up discount codes for your users · All fields are required</p>
+        </div>
+
+        <!-- Info Box -->
+        <div class="info-box">
+            <i class="bi bi-lightbulb-fill"></i>
+            <p><strong>Tip:</strong> Use uppercase codes for better visibility (e.g. SUMMER25). The system applies whichever discount — fixed amount or percentage — benefits the user more.</p>
+        </div>
+
+        <!-- ═══════════ FORM ═══════════ -->
+        <!-- FIX: action uses th:action dynamically for create vs edit -->
+        <form class="form-card"
+              th:action="${coupon.id != null ? '/admin/coupons/edit/' + coupon.id : '/admin/coupons/create'}"
+              method="POST">
+
+            <!-- ── BASIC INFORMATION ── -->
+            <div class="form-section">
+                <div class="section-title"><i class="bi bi-info-circle-fill"></i> Basic Information</div>
+
+                <div class="form-group">
+                    <label class="form-label">Coupon Code <span class="required">*</span></label>
+                    <input type="text" name="code" class="form-input"
+                           th:value="${coupon.code}"
+                           placeholder="e.g. SUMMER2026"
+                           style="font-weight:700;text-transform:uppercase;letter-spacing:.05em;"
+                           th:readonly="${coupon.id != null}"
+                           required/>
+                    <div class="form-hint">3–20 uppercase letters and numbers. Cannot be changed after creation.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Description <span class="required">*</span></label>
+                    <textarea name="description" class="form-textarea"
+                              placeholder="Describe what this coupon offers to users..."
+                              th:text="${coupon.description}"
+                              required></textarea>
+                </div>
+            </div>
+
+            <!-- ── DISCOUNT SETTINGS ── -->
+            <div class="form-section">
+                <div class="section-title"><i class="bi bi-percent"></i> Discount Configuration</div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Fixed Discount Amount <span class="required">*</span></label>
+                        <div class="input-prefix">
+                            <span class="prefix-sym">₹</span>
+                            <input type="number" name="discountAmount" class="form-input"
+                                   th:value="${coupon.discountAmount}"
+                                   placeholder="50" min="0" step="0.01" required/>
+                        </div>
+                        <div class="form-hint">Flat amount in rupees</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Percentage Discount <span class="required">*</span></label>
+                        <div class="input-prefix">
+                            <span class="prefix-sym">%</span>
+                            <input type="number" name="discountPercentage" class="form-input"
+                                   th:value="${coupon.discountPercentage}"
+                                   placeholder="20" min="0" max="100" required/>
+                        </div>
+                        <div class="form-hint">0–100%</div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label" style="margin-bottom:8px;">Quick Presets</label>
+                    <div class="preset-group">
+                        <button type="button" class="preset-btn" onclick="setDiscount(50,5)">₹50 / 5%</button>
+                        <button type="button" class="preset-btn" onclick="setDiscount(100,10)">₹100 / 10%</button>
+                        <button type="button" class="preset-btn" onclick="setDiscount(150,15)">₹150 / 15%</button>
+                        <button type="button" class="preset-btn" onclick="setDiscount(200,20)">₹200 / 20%</button>
+                        <button type="button" class="preset-btn" onclick="setDiscount(500,25)">₹500 / 25%</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── USAGE LIMITS ── -->
+            <div class="form-section">
+                <div class="section-title"><i class="bi bi-bar-chart-fill"></i> Usage Limits</div>
+                <div class="form-group">
+                    <label class="form-label">Maximum Usage Count <span class="required">*</span></label>
+                    <input type="number" name="maxUsageCount" class="form-input"
+                           th:value="${coupon.maxUsageCount}"
+                           placeholder="500" min="1" required/>
+                    <div class="form-hint">Total number of times this coupon can be redeemed across all users</div>
+                </div>
+            </div>
+
+            <!-- ── VALIDITY PERIOD ── -->
+            <div class="form-section">
+                <div class="section-title"><i class="bi bi-calendar-check-fill"></i> Validity Period</div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Valid From <span class="required">*</span></label>
+                        <!-- FIX: type="datetime-local" sends "yyyy-MM-ddTHH:mm" format.
+                             Controller uses @DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") LocalDateTime -->
+                        <input type="datetime-local" name="validFrom" class="form-input"
+                               th:value="${coupon.validFrom}"
+                               required/>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Valid Until <span class="required">*</span></label>
+                        <input type="datetime-local" name="validUntil" class="form-input"
+                               th:value="${coupon.validUntil}"
+                               required/>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label" style="margin-bottom:8px;">Quick Duration (from now)</label>
+                    <div class="preset-group">
+                        <button type="button" class="preset-btn" onclick="setValidityDays(7)">7 Days</button>
+                        <button type="button" class="preset-btn" onclick="setValidityDays(30)">30 Days</button>
+                        <button type="button" class="preset-btn" onclick="setValidityDays(90)">90 Days</button>
+                        <button type="button" class="preset-btn" onclick="setValidityDays(180)">6 Months</button>
+                        <button type="button" class="preset-btn" onclick="setValidityDays(365)">1 Year</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── STATUS ── -->
+            <div class="form-section">
+                <div class="section-title"><i class="bi bi-toggle2-on"></i> Status</div>
+                <div class="toggle-group">
+                    <div style="flex:1;">
+                        <div style="font-weight:600;color:var(--txt);font-size:.875rem;margin-bottom:2px;">Active Status</div>
+                        <div style="font-size:.78rem;color:var(--txt4);">Enable coupon so users can apply it</div>
+                    </div>
+                    <div class="toggle-switch"
+                         id="activeToggle"
+                         th:class="${(coupon.isActive == null or coupon.isActive) ? 'toggle-switch active' : 'toggle-switch'}"
+                         onclick="toggleStatus(this)"></div>
+                    <input type="hidden" name="isActive" id="isActiveInput"
+                           th:value="${coupon.isActive == null ? true : coupon.isActive}"/>
+                </div>
+            </div>
+
+            <!-- ── FORM ACTIONS ── -->
+            <div class="form-actions">
+                <a href="/admin/coupons" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span th:text="${coupon.id != null ? 'Update Coupon' : 'Create Coupon'}">Create Coupon</span>
+                </button>
+            </div>
+        </form>
+
+    </div>
+</main>
+
+<script>
+    function setDiscount(amount, percent) {
+        document.querySelector('input[name="discountAmount"]').value   = amount;
+        document.querySelector('input[name="discountPercentage"]').value = percent;
+    }
+
+    function setValidityDays(days) {
+        const now   = new Date();
+        const pad   = n => String(n).padStart(2,'0');
+        const fmt   = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())
+                          +'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+        const until = new Date(now.getTime() + days * 86400000);
+        document.querySelector('input[name="validFrom"]').value  = fmt(now);
+        document.querySelector('input[name="validUntil"]').value = fmt(until);
+    }
+
+    function toggleStatus(el) {
+        el.classList.toggle('active');
+        document.getElementById('isActiveInput').value = el.classList.contains('active') ? 'true' : 'false';
+    }
+</script>
+</body>
+</html>

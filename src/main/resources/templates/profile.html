@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ParkEase – My Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+:root {
+  --primary:#4F46E5;--primary-l:#EEF2FF;--primary-m:#C7D2FE;--primary-d:#3730A3;
+  --teal:#0D9488;--teal-l:#CCFBF1;--rose:#E11D48;--rose-l:#FFF1F2;
+  --green:#16A34A;--green-l:#F0FDF4;--amber:#D97706;--amber-l:#FFFBEB;
+  --bg:#F8FAFC;--white:#FFFFFF;--border:#E2E8F0;
+  --txt:#0F172A;--txt2:#334155;--txt3:#64748B;--txt4:#94A3B8;
+  --sb-w:250px;--nb-h:64px;--shadow:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 16px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:#F1F5F9;} ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px;}
+
+.sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.sb-gem{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;flex-shrink:0;}
+.sb-brand{font-size:1.05rem;font-weight:800;color:var(--txt);} .sb-brand span{color:var(--primary);}
+.sb-body{padding:16px 10px;flex:1;}
+.sb-sec{font-size:.6rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.12em;padding:0 10px;margin:18px 0 6px;}
+.sb-sec:first-child{margin-top:0;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--txt3);font-size:.84rem;font-weight:500;transition:all .18s;margin-bottom:2px;}
+.sb-link i{font-size:.95rem;width:18px;text-align:center;}
+.sb-link:hover{background:var(--bg);color:var(--txt);}
+.sb-link.active{background:var(--primary-l);color:var(--primary);font-weight:600;}
+.sb-link.danger:hover{background:var(--rose-l);color:var(--rose);}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;flex-shrink:0;}
+.sb-fn{font-size:.8rem;font-weight:600;color:var(--txt);} .sb-fr{font-size:.62rem;color:var(--txt4);}
+
+.navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px;z-index:100;box-shadow:var(--shadow);}
+.nb-title{font-size:.9rem;font-weight:700;color:var(--txt);}
+.nb-crumb{font-size:.73rem;color:var(--txt4);} .nb-crumb .cur{color:var(--primary);font-weight:600;}
+.nb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nb-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;}
+.nb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;}
+.nb-name{font-size:.82rem;font-weight:600;color:var(--txt);}
+.btn-logout{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;color:var(--rose);cursor:pointer;transition:all .18s;}
+.btn-logout:hover{background:var(--rose-l);border-color:var(--rose);}
+
+.main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+.content{padding:28px;flex:1;}
+.ph{margin-bottom:24px;}
+.ph h2{font-size:1.4rem;font-weight:800;color:var(--txt);letter-spacing:-.03em;margin-bottom:4px;}
+.ph .sub{font-size:.77rem;color:var(--txt4);}
+
+.alert{padding:13px 16px;border-radius:10px;font-size:.84rem;font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+.alert-success{background:var(--green-l);color:var(--green);border:1.5px solid #BBF7D0;}
+.alert-error{background:var(--rose-l);color:var(--rose);border:1.5px solid #FECACA;}
+
+/* PROFILE GRID */
+.profile-grid{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start;}
+
+/* PROFILE CARD (left) */
+.profile-card{background:var(--white);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-md);overflow:hidden;}
+.profile-card-top{background:linear-gradient(135deg,var(--primary),var(--teal));padding:28px 20px;text-align:center;position:relative;}
+.profile-avatar{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:#fff;margin:0 auto 12px;overflow:hidden;}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;}
+.profile-name{font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:3px;}
+.profile-email{font-size:.75rem;color:rgba(255,255,255,.65);}
+.profile-role-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:4px 14px;font-size:.7rem;font-weight:700;color:#fff;margin-top:10px;}
+.profile-card-body{padding:18px 20px;}
+.profile-stat-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:.82rem;}
+.profile-stat-row:last-child{border-bottom:none;}
+.ps-label{color:var(--txt4);display:flex;align-items:center;gap:6px;}
+.ps-label i{font-size:.85rem;}
+.ps-value{font-weight:700;color:var(--txt);}
+
+/* EDIT FORM CARD (right) */
+.form-card{background:var(--white);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-md);overflow:hidden;}
+.form-card-top{padding:20px 26px;background:linear-gradient(135deg,var(--primary),var(--primary-d));}
+.form-card-top h3{font-size:1rem;font-weight:700;color:#fff;margin-bottom:3px;}
+.form-card-top p{font-size:.75rem;color:rgba(255,255,255,.65);margin:0;}
+.form-body{padding:26px;}
+
+.sec-lbl{font-size:.67rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;padding-bottom:10px;border-bottom:2px dashed var(--border);display:flex;align-items:center;gap:7px;}
+label.fl{display:block;font-size:.79rem;font-weight:600;color:var(--txt2);margin-bottom:6px;}
+.iw{position:relative;margin-bottom:14px;}
+.iw .fi{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--primary);font-size:.85rem;pointer-events:none;}
+.finput,.finput-select{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;font-size:.875rem;font-family:'Inter',sans-serif;color:var(--txt);background:var(--bg);transition:all .18s;outline:none;appearance:none;}
+.iw .finput{padding-left:36px;}
+.finput:focus,.finput-select:focus{border-color:var(--primary);background:var(--white);box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+.finput:read-only{opacity:.6;cursor:not-allowed;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.fhint{font-size:.7rem;color:var(--txt4);margin-top:-10px;margin-bottom:10px;}
+
+/* PHOTO UPLOAD */
+.photo-upload-wrap{border:2px dashed var(--border);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:16px;}
+.photo-upload-wrap:hover{border-color:var(--primary);background:var(--primary-l);}
+.photo-upload-wrap input{display:none;}
+.photo-preview{width:60px;height:60px;border-radius:50%;margin:0 auto 10px;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;overflow:hidden;}
+.photo-preview img{width:100%;height:100%;object-fit:cover;}
+.photo-upload-wrap p{font-size:.78rem;color:var(--txt3);margin-bottom:4px;}
+.photo-upload-wrap span{font-size:.68rem;color:var(--txt4);}
+
+/* SAVE BUTTON */
+.btn-save{width:100%;border:none;border-radius:12px;padding:13px;font-size:.95rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;transition:all .25s;box-shadow:0 4px 18px rgba(79,70,229,.35);display:flex;align-items:center;justify-content:center;gap:9px;margin-top:8px;}
+.btn-save:hover{transform:translateY(-2px);box-shadow:0 7px 24px rgba(79,70,229,.45);}
+
+.footer{background:var(--white);border-top:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;}
+.footer-copy{font-size:.76rem;color:var(--txt4);} .footer-copy strong{color:var(--primary);}
+
+@media(max-width:900px){.profile-grid{grid-template-columns:1fr;}}
+@media(max-width:768px){:root{--sb-w:0px;}.sidebar{display:none;}.navbar{left:0;}.content{padding:16px;}.two-col,.three-col{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem">🅿</div>
+    <div>
+      <div class="sb-brand">Park<span>Ease</span></div>
+      <div style="font-size:.6rem;color:var(--txt4)">Parking Management</div>
+    </div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Main Menu</div>
+    <a href="/user/dashboard"        class="sb-link"><i class="bi bi-speedometer2"></i> Home</a>
+    <a href="/user/book-parking"     class="sb-link"><i class="bi bi-p-circle-fill"></i> Book Parking</a>
+    <a href="/user/my-bookings"      class="sb-link"><i class="bi bi-card-list"></i> My Bookings</a>
+    <a href="/user/parking-location" class="sb-link"><i class="bi bi-geo-alt-fill"></i> Parking Map</a>
+    <a href="/user/monthly-pass"     class="sb-link"><i class="bi bi-ticket-perforated-fill"></i> Monthly Pass</a>
+    <a href="/user/parking-exit"     class="sb-link"><i class="bi bi-door-open-fill"></i> Parking Exit</a>
+    <div class="sb-sec">Account</div>
+    <a href="/user/profile"  class="sb-link active"><i class="bi bi-person-circle"></i> My Profile</a>
+    <a href="/user/contact"  class="sb-link"><i class="bi bi-headset"></i> Contact Us</a>
+    <a href="/logout"        class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+    <div>
+      <div class="sb-fn" th:text="${user.name}">Ajit Kumar</div>
+      <div class="sb-fr" th:text="${user.role}">USER</div>
+    </div>
+  </div>
+</aside>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div>
+    <div class="nb-title"><i class="bi bi-person-circle me-2" style="color:var(--primary)"></i>My Profile</div>
+    <div class="nb-crumb"><a href="/user/dashboard" style="color:var(--txt4)">Home</a> › <span class="cur">My Profile</span></div>
+  </div>
+  <div class="nb-right">
+    <div class="nb-chip">
+      <div class="nb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+      <span class="nb-name" th:text="${user.name}">Ajit Kumar</span>
+    </div>
+    <a href="/logout" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+</nav>
+
+<main class="main">
+<div class="content">
+
+  <div class="alert alert-success" th:if="${success}" style="display:flex;">
+    <i class="bi bi-check-circle-fill"></i><span th:text="${success}">Profile updated!</span>
+  </div>
+  <div class="alert alert-error" th:if="${error}" style="display:flex;">
+    <i class="bi bi-exclamation-circle-fill"></i><span th:text="${error}">Error</span>
+  </div>
+
+  <div class="ph">
+    <h2><i class="bi bi-person-circle me-2" style="color:var(--primary)"></i>My Profile</h2>
+    <div class="sub">View and update your personal and vehicle information</div>
+  </div>
+
+  <div class="profile-grid">
+
+    <!-- LEFT: PROFILE CARD -->
+    <div>
+      <div class="profile-card">
+        <div class="profile-card-top">
+          <div class="profile-avatar">
+            <img th:if="${user.profilePhoto != null}" th:src="${user.profilePhoto}" alt="Photo"/>
+            <span th:unless="${user.profilePhoto != null}"
+                  th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</span>
+          </div>
+          <div class="profile-name" th:text="${user.name}">Ajit Kumar</div>
+          <div class="profile-email" th:text="${user.email}">ajit@email.com</div>
+          <div class="profile-role-badge">
+            <i class="bi bi-person-fill"></i>
+            <span th:text="${user.role}">USER</span>
+          </div>
+        </div>
+        <div class="profile-card-body">
+          <div class="profile-stat-row">
+            <span class="ps-label"><i class="bi bi-calendar-check"></i> Total Bookings</span>
+            <span class="ps-value" th:text="${totalBookings}">0</span>
+          </div>
+          <div class="profile-stat-row">
+            <span class="ps-label"><i class="bi bi-phone-fill"></i> Mobile</span>
+            <span class="ps-value" th:text="${user.mobile != null ? user.mobile : '—'}">—</span>
+          </div>
+          <div class="profile-stat-row">
+            <span class="ps-label"><i class="bi bi-car-front-fill"></i> Vehicle</span>
+            <span class="ps-value" th:text="${user.vehicleNumber != null ? user.vehicleNumber : '—'}">—</span>
+          </div>
+          <div class="profile-stat-row">
+            <span class="ps-label"><i class="bi bi-calendar3"></i> Member Since</span>
+            <span class="ps-value" th:text="${user.createdAt != null ? #temporals.format(user.createdAt,'MMM yyyy') : '—'}">May 2026</span>
+          </div>
+          <div class="profile-stat-row">
+            <span class="ps-label"><i class="bi bi-shield-check-fill"></i> Status</span>
+            <span class="ps-value" style="color:var(--green)">Active</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: EDIT FORM -->
+    <div>
+      <div class="form-card">
+        <div class="form-card-top">
+          <h3><i class="bi bi-pencil-square me-2"></i>Edit Profile</h3>
+          <p>Update your personal details and vehicle information</p>
+        </div>
+        <div class="form-body">
+          <form method="post" th:action="@{/user/profile/update}"
+                enctype="multipart/form-data">
+
+            <!-- PHOTO UPLOAD -->
+            <div class="sec-lbl">📸 Profile Photo</div>
+            <div class="photo-upload-wrap" onclick="document.getElementById('photoInput').click()">
+              <input type="file" id="photoInput" name="profilePhoto"
+                     accept="image/*" onchange="previewPhoto(this)"/>
+              <div class="photo-preview" id="photoPreview">
+                <img th:if="${user.profilePhoto != null}" th:src="${user.profilePhoto}"
+                     id="previewImg" alt="Photo"/>
+                <span th:unless="${user.profilePhoto != null}"
+                      th:text="${#strings.substring(user.name,0,1).toUpperCase()}"
+                      id="previewInitial">A</span>
+              </div>
+              <p>Click to upload new photo</p>
+              <span>JPG, PNG, GIF up to 5MB</span>
+            </div>
+
+            <!-- PERSONAL INFO -->
+            <div class="sec-lbl">👤 Personal Information</div>
+            <div class="two-col">
+              <div>
+                <label class="fl">Full Name <span style="color:var(--rose)">*</span></label>
+                <div class="iw">
+                  <i class="bi bi-person-fill fi"></i>
+                  <input type="text" name="name" class="finput" th:value="${user.name}" required/>
+                </div>
+              </div>
+              <div>
+                <label class="fl">Mobile Number</label>
+                <div class="iw">
+                  <i class="bi bi-phone-fill fi"></i>
+                  <input type="tel" name="mobile" class="finput" th:value="${user.mobile}" placeholder="+91 XXXXX XXXXX"/>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="fl">Email Address</label>
+              <div class="iw">
+                <i class="bi bi-envelope-fill fi"></i>
+                <input type="email" class="finput" th:value="${user.email}" readonly/>
+              </div>
+              <div class="fhint"><i class="bi bi-info-circle me-1"></i>Email cannot be changed. Contact support if needed.</div>
+            </div>
+
+            <!-- VEHICLE INFO -->
+            <div class="sec-lbl" style="margin-top:20px;">🚗 Vehicle Information</div>
+            <div class="two-col">
+              <div>
+                <label class="fl">Vehicle Number</label>
+                <div class="iw">
+                  <i class="bi bi-car-front-fill fi"></i>
+                  <input type="text" name="vehicleNumber" class="finput"
+                         th:value="${user.vehicleNumber}" placeholder="MH12AB1234"
+                         style="text-transform:uppercase"/>
+                </div>
+              </div>
+              <div>
+                <label class="fl">Vehicle Type</label>
+                <select name="vehicleType" class="finput-select">
+                  <option value="">Select type</option>
+                  <option value="CAR"   th:selected="${user.vehicleType == 'CAR'}">🚗 Car</option>
+                  <option value="BIKE"  th:selected="${user.vehicleType == 'BIKE'}">🏍️ Bike / Scooter</option>
+                  <option value="SUV"   th:selected="${user.vehicleType == 'SUV'}">🚙 SUV</option>
+                  <option value="TRUCK" th:selected="${user.vehicleType == 'TRUCK'}">🚛 Truck</option>
+                  <option value="EV"    th:selected="${user.vehicleType == 'EV'}">⚡ Electric Vehicle</option>
+                </select>
+              </div>
+            </div>
+            <div class="two-col">
+              <div>
+                <label class="fl">Vehicle Model</label>
+                <div class="iw">
+                  <i class="bi bi-car-front fi"></i>
+                  <input type="text" name="vehicleModel" class="finput"
+                         th:value="${user.vehicleModel}" placeholder="e.g. Honda City"/>
+                </div>
+              </div>
+              <div>
+                <label class="fl">Vehicle Color</label>
+                <div class="iw">
+                  <i class="bi bi-palette-fill fi"></i>
+                  <input type="text" name="vehicleColor" class="finput"
+                         th:value="${user.vehicleColor}" placeholder="e.g. Silver"/>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-save">
+              <i class="bi bi-check-circle-fill"></i> Save Profile
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+<footer class="footer">
+  <div class="footer-copy">&copy; 2026 <strong>ParkEase</strong> · Designed by <strong>Ajit</strong></div>
+</footer>
+</main>
+
+<script>
+function previewPhoto(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const prev = document.getElementById('photoPreview');
+      prev.innerHTML = `<img src="${e.target.result}" id="previewImg" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>`;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+document.querySelector('[name="vehicleNumber"]')?.addEventListener('input', function() {
+  this.value = this.value.toUpperCase();
+});
+</script>
+</body>
+</html>

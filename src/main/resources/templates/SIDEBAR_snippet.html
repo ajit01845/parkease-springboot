@@ -1,0 +1,153 @@
+<!-- ═══════════════════════════════════════
+   SIDEBAR — Yeh poora block har page mein paste karo
+   (apna purana <aside class="sidebar">...</aside> delete karke)
+═══════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem">🅿</div>
+    <div>
+      <div class="sb-brand">Park<span>Ease</span></div>
+      <div style="font-size:.6rem;color:var(--txt4)">Parking Management</div>
+    </div>
+  </div>
+
+  <div class="sb-body">
+    <div class="sb-sec">Main Menu</div>
+    <a th:href="@{/user/dashboard}"        class="sb-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a th:href="@{/user/book-parking}"     class="sb-link"><i class="bi bi-p-circle-fill"></i> Book Parking</a>
+    <a th:href="@{/user/my-bookings}"      class="sb-link"><i class="bi bi-card-list"></i> My Bookings</a>
+    <a th:href="@{/user/parking-location}" class="sb-link"><i class="bi bi-geo-alt-fill"></i> Parking Map</a>
+    <a th:href="@{/user/monthly-pass}"     class="sb-link"><i class="bi bi-ticket-perforated-fill"></i> Monthly Pass</a>
+    <div class="sb-sec">Account</div>
+    <a th:href="@{/user/profile}"          class="sb-link"><i class="bi bi-person-circle"></i> My Profile</a>
+    <a th:href="@{/user/contact}"          class="sb-link"><i class="bi bi-headset"></i> Contact Us</a>
+    <a th:href="@{/logout}"                class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+
+  <div class="sb-foot">
+    <div class="sb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+    <div>
+      <div class="sb-fn" th:text="${user.name}">Ajit</div>
+      <div class="sb-fr" th:text="${user.role}">USER</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════
+   NAVBAR LOGOUT BUTTON — navbar mein replace karo
+═══════════════════════════════════════ -->
+<a th:href="@{/logout}" class="btn-logout">
+  <i class="bi bi-box-arrow-right"></i> Logout
+</a>
+
+
+<!-- Book Parking button (dashboard header) -->
+<a th:href="@{/user/book-parking}" class="btn-book">
+  <i class="bi bi-plus-lg"></i> Book Parking
+</a>
+
+<!-- Pay Now (my-bookings table) -->
+<a th:href="@{/user/payment/{id}(id=${booking.id})}">Pay Now</a>
+
+<!-- Cancel (my-bookings table) -->
+<a th:href="@{/user/cancel/{id}(id=${booking.id})}"
+   onclick="return confirm('Cancel this booking?')">Cancel</a>
+
+<!-- View All Bookings (dashboard table footer) -->
+<a th:href="@{/user/my-bookings}">View All Bookings →</a>
+
+<!-- FORMS ka action bhi yeh hona chahiye -->
+<form method="post" th:action="@{/login}">
+<form method="post" th:action="@{/register}">
+<form method="post" th:action="@{/user/book-parking}">
+<form method="post" th:action="@{/user/payment}">
+
+
+  <!-- 
+=====================================================================
+  PARKEASE - COMPLETE ADMIN SIDEBAR SNIPPET
+  Copy the <aside class="sidebar">...</aside> block below into
+  EVERY admin HTML template, replacing the old sidebar.
+
+  Pages connected:
+  /admin/dashboard       → admin-dashboard.html
+  /admin/users           → manage-users.html
+  /admin/slots           → manage-slots.html
+  /admin/bookings        → view-bookings.html
+  /admin/payments        → admin-payments.html
+  /admin/reports         → reports.html          (new)
+  /admin/coupons         → coupon-management.html (new)
+  /admin/notifications   → notifications.html    (new)
+  /admin/profile         → admin-profile.html
+  /admin/logout          → AdminAuthController
+=====================================================================
+  HOW TO USE:
+  In each template find the old <aside class="sidebar">...</aside>
+  and replace its contents with the <nav> links below.
+  Change "active" class to the current page's link only.
+=====================================================================
+-->
+
+<!-- ▼ PASTE THIS ENTIRE <aside> BLOCK INTO EVERY ADMIN TEMPLATE ▼ -->
+<aside class="sidebar">
+
+    <!-- Logo / Brand -->
+    <div style="padding:22px 18px 14px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:34px;height:34px;background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                <i class="bi bi-p-circle-fill" style="color:#fff;font-size:1rem;"></i>
+            </div>
+            <div>
+                <div style="color:#fff;font-weight:700;font-size:.92rem;line-height:1.1;">ParkEase</div>
+                <div style="color:rgba(255,255,255,.4);font-size:.68rem;">Admin Panel</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <!-- NOTE: Add class "active" to the link matching the current page -->
+
+    <a href="/admin/dashboard" class="sb-link">
+        <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+
+    <a href="/admin/users" class="sb-link">
+        <i class="bi bi-people-fill"></i> Manage Users
+    </a>
+
+    <a href="/admin/slots" class="sb-link">
+        <i class="bi bi-grid-3x3-gap-fill"></i> Parking Slots
+    </a>
+
+    <a href="/admin/bookings" class="sb-link">
+        <i class="bi bi-card-list"></i> Bookings
+    </a>
+
+    <a href="/admin/payments" class="sb-link">
+        <i class="bi bi-credit-card-fill"></i> Payments
+    </a>
+
+    <a href="/admin/reports" class="sb-link">
+        <i class="bi bi-bar-chart-line-fill"></i> Reports
+    </a>
+
+    <a href="/admin/coupons" class="sb-link">
+        <i class="bi bi-ticket-perforated-fill"></i> Coupons
+    </a>
+
+    <a href="/admin/notifications" class="sb-link">
+        <i class="bi bi-bell-fill"></i> Notifications
+    </a>
+
+    <div style="flex:1;"></div>
+
+    <a href="/admin/profile" class="sb-link">
+        <i class="bi bi-person-gear-fill"></i> Admin Profile
+    </a>
+
+    <a href="/admin/logout" class="sb-link danger" style="margin-bottom:12px;">
+        <i class="bi bi-box-arrow-left"></i> Logout
+    </a>
+
+</aside>
+<!-- ▲ END OF SIDEBAR ▲ -->

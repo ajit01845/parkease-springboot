@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ParkEase – Book Parking</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+:root {
+  --primary:   #4F46E5;
+  --primary-l: #EEF2FF;
+  --primary-m: #C7D2FE;
+  --primary-d: #3730A3;
+  --teal:      #0D9488;
+  --teal-l:    #CCFBF1;
+  --orange:    #EA580C;
+  --orange-l:  #FFF7ED;
+  --rose:      #E11D48;
+  --rose-l:    #FFF1F2;
+  --amber:     #D97706;
+  --amber-l:   #FFFBEB;
+  --green:     #16A34A;
+  --green-l:   #F0FDF4;
+  --bg:        #F8FAFC;
+  --white:     #FFFFFF;
+  --border:    #E2E8F0;
+  --txt:       #0F172A;
+  --txt2:      #334155;
+  --txt3:      #64748B;
+  --txt4:      #94A3B8;
+  --sb-w:      250px;
+  --nb-h:      64px;
+  --r:         12px;
+  --shadow:    0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:#F1F5F9;} ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px;}
+
+.sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.sb-gem{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;flex-shrink:0;box-shadow:0 4px 12px rgba(79,70,229,.3);}
+.sb-brand{font-size:1.05rem;font-weight:800;color:var(--txt);letter-spacing:-.02em;} .sb-brand span{color:var(--primary);}
+.sb-body{padding:16px 10px;flex:1;}
+.sb-sec{font-size:.6rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.12em;padding:0 10px;margin:18px 0 6px;}
+.sb-sec:first-child{margin-top:0;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--txt3);font-size:.84rem;font-weight:500;transition:all .18s;margin-bottom:2px;}
+.sb-link i{font-size:.95rem;width:18px;text-align:center;}
+.sb-link:hover{background:var(--bg);color:var(--txt);}
+.sb-link.active{background:var(--primary-l);color:var(--primary);font-weight:600;}
+.sb-link.danger:hover{background:var(--rose-l);color:var(--rose);}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;flex-shrink:0;}
+.sb-fn{font-size:.8rem;font-weight:600;color:var(--txt);} .sb-fr{font-size:.62rem;color:var(--txt4);}
+
+.navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px;z-index:100;box-shadow:var(--shadow);}
+.nb-title{font-size:.9rem;font-weight:700;color:var(--txt);}
+.nb-crumb{font-size:.73rem;color:var(--txt4);} .nb-crumb .cur{color:var(--primary);font-weight:600;}
+.nb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nb-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;}
+.nb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;}
+.nb-name{font-size:.82rem;font-weight:600;color:var(--txt);}
+.nb-role{font-size:.62rem;background:var(--primary-l);color:var(--primary);border-radius:20px;padding:2px 8px;font-weight:700;}
+.btn-logout{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;color:var(--rose);cursor:pointer;transition:all .18s;font-family:'Inter',sans-serif;}
+.btn-logout:hover{background:var(--rose-l);border-color:var(--rose);}
+
+.main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+.content{padding:28px;flex:1;}
+.ph{margin-bottom:24px;}
+.ph h2{font-size:1.4rem;font-weight:800;color:var(--txt);letter-spacing:-.03em;margin-bottom:4px;}
+.ph .sub{font-size:.77rem;color:var(--txt4);}
+
+/* MAP HERO */
+.map-hero{background:var(--white);border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-md);margin-bottom:26px;}
+.map-hero-hdr{padding:18px 24px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,var(--primary) 0%,var(--primary-d) 50%,var(--teal) 100%);}
+.map-hero-hdr h3{font-size:1rem;font-weight:700;color:#fff;margin-bottom:3px;}
+.map-hero-hdr p{font-size:.75rem;color:rgba(255,255,255,.65);margin:0;}
+.pulse-badge{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:30px;padding:5px 14px;font-size:.7rem;font-weight:700;color:#fff;letter-spacing:.05em;}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.5s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+#parkingMap{width:100%;height:400px;}
+.map-foot{padding:12px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid var(--border);}
+.coord-badge{display:flex;align-items:center;gap:7px;background:var(--primary-l);border:1px solid var(--primary-m);border-radius:8px;padding:5px 12px;font-size:.74rem;font-weight:600;color:var(--primary);}
+.btn-dir{display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--teal),#0F766E);color:#fff;border:none;border-radius:9px;padding:8px 18px;font-size:.82rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;text-decoration:none;transition:all .2s;box-shadow:0 3px 10px rgba(13,148,136,.3);}
+.btn-dir:hover{transform:translateY(-1px);color:#fff;}
+.map-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.leg{display:flex;align-items:center;gap:6px;font-size:.74rem;color:var(--txt3);}
+.leg-dot{width:10px;height:10px;border-radius:50%;}
+
+/* BOOKING GRID */
+.booking-grid{display:grid;grid-template-columns:1fr 360px;gap:24px;}
+
+/* FORM CARD */
+.form-card{background:var(--white);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-md);overflow:hidden;}
+.form-card-top{padding:22px 26px;background:linear-gradient(135deg,var(--primary) 0%,var(--primary-d));position:relative;overflow:hidden;}
+.form-card-top::after{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;background:rgba(255,255,255,.08);border-radius:50%;}
+.form-card-top h3{font-size:1rem;font-weight:700;color:#fff;margin-bottom:4px;}
+.form-card-top p{font-size:.75rem;color:rgba(255,255,255,.65);margin:0;}
+.form-body{padding:28px;}
+
+.sec-lbl{font-size:.67rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;padding-bottom:10px;border-bottom:2px dashed var(--border);display:flex;align-items:center;gap:8px;}
+.sec-lbl .sec-icon{font-size:1rem;}
+
+label.fl{display:block;font-size:.79rem;font-weight:600;color:var(--txt2);margin-bottom:6px;}
+label.fl .req{color:var(--rose);}
+.iw{position:relative;}
+.iw .fi{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--primary);font-size:.85rem;pointer-events:none;}
+.finput,.finput-select{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;font-size:.875rem;font-family:'Inter',sans-serif;color:var(--txt);background:var(--bg);transition:all .18s;outline:none;appearance:none;}
+.iw .finput{padding-left:36px;}
+.finput:focus,.finput-select:focus{border-color:var(--primary);background:var(--white);box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+.finput:disabled{opacity:.6;cursor:not-allowed;}
+.fhint{font-size:.7rem;color:var(--txt4);margin-top:4px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+/* Duration pill */
+.dur-pill{background:linear-gradient(135deg,var(--primary-l),var(--teal-l));border:1px solid var(--primary-m);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-top:14px;}
+.dur-pill i{color:var(--primary);font-size:1.1rem;}
+.dur-lbl{font-size:.68rem;color:var(--txt4);font-weight:600;}
+.dur-val{font-size:.95rem;font-weight:800;color:var(--primary);font-family:'JetBrains Mono',monospace;}
+
+/* SLOT GRID */
+.slot-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:10px;}
+.slot-btn{aspect-ratio:1;border-radius:10px;border:2px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.67rem;font-weight:700;font-family:'JetBrains Mono',monospace;cursor:pointer;transition:all .18s;position:relative;}
+.slot-btn.avail{border-color:#BBF7D0;background:#F0FDF4;color:var(--green);}
+.slot-btn.avail:hover{border-color:var(--green);background:#DCFCE7;transform:scale(1.08);box-shadow:0 4px 12px rgba(22,163,74,.25);}
+.slot-btn.booked{border-color:#99F6E4;background:#F0FDFA;color:#0D9488;cursor:not-allowed;opacity:.85;}
+.slot-btn.occupied{border-color:#FECACA;background:var(--rose-l);color:var(--rose);cursor:not-allowed;opacity:.85;}
+.slot-btn.maintenance{border-color:#FDE68A;background:#FFFBEB;color:#D97706;cursor:not-allowed;opacity:.85;}
+.slot-btn.selected{border-color:var(--primary);background:var(--primary);color:#fff;transform:scale(1.08);box-shadow:0 4px 14px rgba(79,70,229,.35);}
+.slot-btn .si{font-size:.75rem;margin-bottom:1px;}
+.slot-hint{font-size:.71rem;color:var(--rose);font-weight:600;display:none;margin-top:5px;}
+.sel-badge{background:linear-gradient(90deg,var(--primary-l),var(--teal-l));border:1.5px solid var(--primary-m);border-radius:9px;padding:9px 14px;display:none;align-items:center;gap:8px;font-size:.82rem;font-weight:600;color:var(--primary);margin-top:10px;}
+
+/* COUPON */
+.coupon-wrap{background:linear-gradient(135deg,var(--amber-l),#FEFCE8);border:2px dashed #FCD34D;border-radius:12px;padding:16px;}
+.coupon-row{display:flex;gap:10px;align-items:flex-start;}
+.coupon-row .finput{flex:1;background:var(--white);border-color:#FCD34D;}
+.coupon-row .finput:focus{border-color:var(--amber);}
+.btn-apply{background:linear-gradient(135deg,var(--amber),var(--orange));color:#fff;border:none;border-radius:9px;padding:10px 18px;font-size:.84rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;white-space:nowrap;transition:all .18s;box-shadow:0 3px 10px rgba(217,119,6,.25);}
+.btn-apply:hover{transform:translateY(-1px);}
+.coupon-result{margin-top:10px;border-radius:9px;padding:10px 13px;font-size:.81rem;font-weight:600;display:none;align-items:center;gap:8px;}
+.coupon-result.ok{background:var(--green-l);color:var(--green);border:1px solid #BBF7D0;}
+.coupon-result.bad{background:var(--rose-l);color:var(--rose);border:1px solid #FECACA;}
+
+/* SUMMARY */
+.summary-box{background:linear-gradient(135deg,var(--primary-l),var(--teal-l));border:1.5px solid var(--primary-m);border-radius:12px;padding:16px 18px;}
+.sum-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:.82rem;border-bottom:1px dashed rgba(79,70,229,.15);}
+.sum-row:last-child{border-bottom:none;padding-top:12px;}
+.sum-lbl{color:var(--txt3);}
+.sum-val{font-weight:700;color:var(--txt);font-family:'JetBrains Mono',monospace;}
+.sum-val.discount{color:var(--green);}
+.sum-total{font-size:1.3rem;font-weight:800;color:var(--primary);font-family:'JetBrains Mono',monospace;}
+
+/* TERMS */
+.terms-box{background:#FFFBEB;border:2px solid #FDE68A;border-radius:12px;padding:16px 18px;}
+.terms-scroll{background:var(--white);border:1px solid #FDE68A;border-radius:9px;padding:14px;height:130px;overflow-y:auto;font-size:.77rem;color:#78350F;line-height:1.6;margin-bottom:14px;}
+.terms-scroll h6{font-size:.8rem;color:#92400E;margin-bottom:5px;font-weight:700;}
+.terms-scroll p{margin-bottom:7px;}
+.terms-check-row{display:flex;align-items:flex-start;gap:10px;}
+.terms-check-row input[type=checkbox]{width:17px;height:17px;accent-color:var(--primary);cursor:pointer;flex-shrink:0;margin-top:2px;}
+.terms-check-row label{font-size:.81rem;font-weight:600;color:#78350F;cursor:pointer;line-height:1.4;}
+
+/* SUBMIT BTN */
+.btn-confirm{width:100%;border:none;border-radius:12px;padding:14px;font-size:.95rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;transition:all .25s;box-shadow:0 4px 18px rgba(79,70,229,.35);display:flex;align-items:center;justify-content:center;gap:9px;margin-top:8px;}
+.btn-confirm:hover{transform:translateY(-2px);box-shadow:0 7px 24px rgba(79,70,229,.45);}
+
+/* SIDE PANEL */
+.side-panel{display:flex;flex-direction:column;gap:18px;}
+.scard{background:var(--white);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;}
+.scard-hdr{padding:13px 18px;border-bottom:1px solid var(--border);font-size:.87rem;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:8px;}
+.scard-hdr i{color:var(--primary);}
+.scard-body{padding:16px 18px;}
+
+.rule{display:flex;align-items:flex-start;gap:9px;margin-bottom:10px;font-size:.78rem;color:var(--txt3);}
+.rule:last-child{margin-bottom:0;}
+.rule-icon{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.68rem;}
+.rule-icon.ok{background:var(--green-l);color:var(--green);}
+.rule-icon.warn{background:var(--amber-l);color:var(--amber);}
+.rule-icon.no{background:var(--rose-l);color:var(--rose);}
+
+.pr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border);font-size:.79rem;}
+.pr:last-child{border-bottom:none;}
+.pr-lbl{color:var(--txt3);}
+.pr-val{font-weight:700;color:var(--txt);font-family:'JetBrains Mono',monospace;}
+
+.fac-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.fac-chip{display:flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.73rem;font-weight:600;color:var(--txt2);transition:all .15s;}
+.fac-chip i{color:var(--primary);}
+.fac-chip:hover{background:var(--primary-l);border-color:var(--primary-m);color:var(--primary);}
+
+.cta-book{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border:none;border-radius:var(--r);padding:12px;font-size:.88rem;font-weight:700;font-family:'Inter',sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(79,70,229,.3);transition:all .2s;}
+.cta-book:hover{transform:translateY(-1px);color:#fff;box-shadow:0 6px 20px rgba(79,70,229,.4);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--white);border-radius:16px;width:560px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.2);border:1px solid var(--border);animation:slideUp .3s ease;}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-top{background:linear-gradient(135deg,var(--primary),var(--teal));padding:20px 24px;border-radius:16px 16px 0 0;display:flex;justify-content:space-between;align-items:center;}
+.modal-top h5{font-size:1rem;font-weight:700;color:#fff;margin:0;}
+.modal-close{background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:7px;width:30px;height:30px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:rgba(255,255,255,.25);}
+.modal-body{padding:22px 24px;max-height:55vh;overflow-y:auto;}
+.modal-body h6{font-size:.87rem;color:var(--primary);margin-bottom:6px;margin-top:14px;font-weight:700;}
+.modal-body h6:first-child{margin-top:0;}
+.modal-body p,.modal-body li{font-size:.79rem;color:var(--txt3);line-height:1.65;}
+.modal-body ul{padding-left:18px;margin-bottom:8px;}
+.no-refund{background:var(--rose-l);border:1.5px solid #FECACA;border-radius:10px;padding:11px 14px;margin:12px 0;font-size:.79rem;font-weight:600;color:var(--rose);display:flex;align-items:center;gap:8px;}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+.btn-modal-close{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px 18px;font-size:.84rem;font-weight:600;color:var(--txt2);cursor:pointer;font-family:'Inter',sans-serif;}
+.btn-modal-accept{background:linear-gradient(135deg,var(--primary),var(--teal));border:none;border-radius:9px;padding:8px 20px;font-size:.84rem;font-weight:700;color:#fff;cursor:pointer;font-family:'Inter',sans-serif;}
+
+.mb-3{margin-bottom:14px;}
+.mb-4{margin-bottom:20px;}
+.gap-1{margin-top:6px;}
+
+.alert-error{background:var(--rose-l);border:1.5px solid #FECACA;border-radius:10px;padding:12px 15px;display:flex;align-items:flex-start;gap:10px;font-size:.81rem;font-weight:600;color:var(--rose);margin-bottom:20px;}
+
+.alert-warning{background:var(--rose-l);border:1.5px solid #FECACA;border-radius:14px;padding:18px 20px;margin-bottom:18px;display:flex;gap:14px;align-items:flex-start;}
+.alert-warning i{font-size:1.2rem;flex-shrink:0;}
+.alert-warning-title{font-weight:700;color:#9F1239;margin-bottom:3px;}
+.alert-warning-text{font-size:.88rem;color:#7C2D3D;}
+.alert-warning a{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:#E11D48;color:#fff;font-weight:600;font-size:.84rem;padding:8px 16px;border-radius:8px;}
+
+.alert-success{background:#F0FDFA;border:1.5px solid #99F6E4;border-radius:14px;padding:16px 20px;margin-bottom:18px;display:flex;gap:14px;align-items:center;}
+.alert-success i{font-size:1.2rem;color:var(--teal);flex-shrink:0;}
+.alert-success-title{font-weight:700;color:#0F766E;}
+.alert-success-text{font-size:.85rem;color:#115E59;}
+
+.footer{background:var(--white);border-top:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;}
+.footer-copy{font-size:.76rem;color:var(--txt4);} .footer-copy strong{color:var(--primary);}
+.footer-v{font-family:'JetBrains Mono',monospace;font-size:.64rem;color:var(--txt4);background:var(--bg);border:1px solid var(--border);padding:3px 9px;border-radius:6px;}
+
+@media(max-width:992px){.booking-grid{grid-template-columns:1fr;}}
+@media(max-width:768px){:root{--sb-w:0px;}.sidebar{display:none;}.navbar{left:0;padding-left:16px;}.content{padding:16px;}.two-col{grid-template-columns:1fr;}.slot-grid{grid-template-columns:repeat(4,1fr);}#parkingMap{height:280px;}}
+
+/* ── SEARCH BAR ──────────────────────────────────────────────────── */
+.search-wrap{position:relative;margin-bottom:20px;}
+.search-input-wrap{display:flex;align-items:center;background:var(--white);border:2px solid var(--border);border-radius:12px;padding:0 14px;gap:10px;box-shadow:var(--shadow-md);transition:border-color .18s;}
+.search-input-wrap:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+.search-input-wrap i{color:var(--primary);font-size:1rem;flex-shrink:0;}
+#searchInput{flex:1;border:none;outline:none;padding:13px 0;font-size:.9rem;font-family:'Inter',sans-serif;color:var(--txt);background:transparent;}
+#searchInput::placeholder{color:var(--txt4);}
+.search-clear{background:none;border:none;color:var(--txt4);cursor:pointer;font-size:1rem;padding:4px;display:none;}
+#searchResults{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--white);border:1.5px solid var(--border);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.12);z-index:500;max-height:320px;overflow-y:auto;display:none;}
+#searchResults::-webkit-scrollbar{width:4px;}#searchResults::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px;}
+
+/* ── LOCATION / ROUTE PANEL ─────────────────────────────────────── */
+.loc-route-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+@media(max-width:768px){.loc-route-grid{grid-template-columns:1fr;}}
+.loc-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;}
+.loc-card-hdr{padding:11px 16px;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;gap:8px;}
+.loc-card-hdr span{font-size:.87rem;font-weight:700;color:#fff;}
+.loc-card-body{padding:14px 16px;}
+#locBtn{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:.82rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(79,70,229,.3);transition:all .2s;}
+#locBtn:hover{transform:translateY(-1px);}
+#currentLocPanel{display:none;margin-top:10px;}
+.coord-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.coord-chip{background:var(--primary-l);border:1px solid var(--primary-m);border-radius:7px;padding:4px 10px;font-size:.73rem;font-weight:600;color:var(--primary);font-family:'JetBrains Mono',monospace;}
+/* ── MULTI-ROUTE PANEL ───────────────────────────────────────────── */
+#routePanel{display:none;}
+.route-dest-row{display:flex;align-items:center;gap:7px;margin-bottom:10px;flex-wrap:wrap;}
+.route-dest-row .rd-from,.route-dest-row .rd-to{font-size:.78rem;font-weight:700;color:var(--txt);background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:4px 9px;}
+.route-dest-row .rd-arrow{color:var(--primary);font-size:.95rem;}
+
+/* Individual route cards */
+.alt-routes{display:flex;flex-direction:column;gap:7px;}
+.alt-route-item{border:2px solid var(--border);border-radius:10px;padding:10px 12px 10px 16px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden;}
+.alt-route-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--rc);}
+.alt-route-item.active{border-color:var(--rc);box-shadow:0 2px 12px rgba(0,0,0,.1);}
+.alt-route-item:hover:not(.active){background:var(--bg);}
+.art-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.art-label{font-size:.78rem;font-weight:800;color:var(--rc);}
+.art-tag{font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--rc);color:#fff;white-space:nowrap;}
+.art-stats{display:flex;gap:14px;margin-top:5px;align-items:center;flex-wrap:wrap;}
+.art-stat{display:flex;align-items:center;gap:4px;font-size:.74rem;color:var(--txt3);font-weight:600;}
+.art-stat strong{color:var(--txt);font-size:.8rem;font-family:'JetBrains Mono',monospace;}
+
+/* Traffic badge row */
+.traffic-row{display:flex;align-items:center;gap:7px;margin-top:7px;padding-top:7px;border-top:1px dashed var(--border);}
+.traffic-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.traffic-dot.heavy{background:#EF4444;box-shadow:0 0 0 3px rgba(239,68,68,.2);animation:pulse 1.2s infinite;}
+.traffic-dot.moderate{background:#F59E0B;box-shadow:0 0 0 3px rgba(245,158,11,.2);animation:pulse 1.6s infinite;}
+.traffic-dot.light{background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.2);}
+.traffic-label{font-size:.74rem;font-weight:700;}
+.traffic-label.heavy{color:#DC2626;}
+.traffic-label.moderate{color:#D97706;}
+.traffic-label.light{color:#16A34A;}
+.traffic-note{font-size:.67rem;color:var(--txt4);margin-left:2px;}
+#clearRouteBtn{background:var(--rose-l);color:var(--rose);border:1px solid #FECACA;border-radius:7px;padding:5px 12px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;margin-top:10px;display:inline-flex;align-items:center;gap:5px;}
+
+/* ── NEARBY PANEL ────────────────────────────────────────────────── */
+#nearbyPanel{display:none;background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:20px;overflow:hidden;}
+.nearby-hdr{padding:12px 18px;background:linear-gradient(135deg,var(--teal),#0F766E);display:flex;align-items:center;gap:8px;}
+.nearby-hdr span{font-size:.87rem;font-weight:700;color:#fff;}
+#nearbyList{padding:10px 14px;display:flex;flex-direction:column;gap:8px;}
+.nearby-item{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 14px;transition:all .15s;}
+.nearby-item:hover{border-color:var(--primary-m);background:var(--primary-l);}
+
+/* ── TIME VALIDATION HINT ───────────────────────────────────────── */
+#timeValidHint{display:none;background:var(--rose-l);border:1.5px solid #FECACA;border-radius:8px;padding:9px 13px;font-size:.78rem;font-weight:600;color:var(--rose);margin-top:8px;}
+
+/* ── PULSING USER LOCATION DOT ──────────────────────────────────── */
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.4);}50%{box-shadow:0 0 0 8px rgba(225,29,72,0);}}
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<!-- TERMS MODAL -->
+<div class="modal-overlay" id="termsModal">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h5><i class="bi bi-file-earmark-text"></i>&nbsp;Terms & Conditions</h5>
+      <button class="modal-close" onclick="closeTerms()"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <h6>1. Booking & Payment</h6>
+      <p>By confirming your booking on ParkEase, you agree to pay the total amount displayed. Payments are processed securely.</p>
+      <h6>2. Refund & Cancellation Policy</h6>
+      <div class="no-refund"><i class="bi bi-exclamation-triangle-fill"></i><span><strong>NO REFUND POLICY:</strong> All bookings are final. Once confirmed and payment made, no refunds will be issued.</span></div>
+      <h6>3. Slot Availability</h6>
+      <p>ParkEase does not guarantee slot availability if booking details are altered. Arrive within your booked window.</p>
+      <h6>4. User Responsibility</h6>
+      <ul><li>Ensure your vehicle number is correct before booking.</li><li>You are responsible for any damage to the facility.</li><li>ParkEase is not liable for theft, damage, or loss of vehicle.</li></ul>
+      <h6>5. Coupons</h6>
+      <p>Coupons are one-time use, non-transferable, cannot be combined. ParkEase reserves the right to revoke coupons.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-modal-close" onclick="closeTerms()">Close</button>
+      <button class="btn-modal-accept" onclick="acceptTerms()"><i class="bi bi-check-circle"></i>&nbsp;I Accept</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem">🅿</div>
+    <div>
+      <div class="sb-brand">Park<span>Ease</span></div>
+      <div style="font-size:.6rem;color:var(--txt4)">Parking Management</div>
+    </div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Main Menu</div>
+    <a href="/user/dashboard"    class="sb-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a href="/user/book-parking" class="sb-link active"><i class="bi bi-p-circle-fill"></i> Book Parking</a>
+    <a href="/user/my-bookings"  class="sb-link"><i class="bi bi-card-list"></i> My Bookings</a>
+    <a href="/user/parking-location" class="sb-link"><i class="bi bi-geo-alt-fill"></i> Parking Map</a>
+    <a href="/user/monthly-pass" class="sb-link"><i class="bi bi-ticket-perforated-fill"></i> Monthly Pass</a>
+    <a href="/user/parking-exit" class="sb-link"><i class="bi bi-door-open-fill"></i> Parking Exit</a>
+    <div class="sb-sec">Account</div>
+    <a href="/user/profile" class="sb-link"><i class="bi bi-person-circle"></i> My Profile</a>
+    <a href="/user/contact" class="sb-link"><i class="bi bi-headset"></i> Contact Us</a>
+    <a href="/logout" class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+    <div>
+      <div class="sb-fn" th:text="${user.name}">Ajit Kumar</div>
+      <div class="sb-fr" th:text="${user.role}">USER</div>
+    </div>
+  </div>
+</aside>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div>
+    <div class="nb-title"><i class="bi bi-p-circle-fill" style="color:var(--primary);margin-right:8px;"></i>Book Parking</div>
+    <div class="nb-crumb"><a href="/user/dashboard" style="color:var(--txt4)">Home</a> › <span class="cur">Book Parking</span></div>
+  </div>
+  <div class="nb-right">
+    <div class="nb-chip">
+      <div class="nb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+      <span class="nb-name" th:text="${user.name}">Ajit Kumar</span>
+      <span class="nb-role" th:text="${user.role}">USER</span>
+    </div>
+    <a href="/logout" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+</nav>
+
+<main class="main">
+<div class="content">
+
+  <!-- ✅ TASK 4: Active Booking Lock Notice ──────────────────────────── -->
+  <div th:if="${hasActiveBooking}" class="alert-warning">
+    <div style="width:40px;height:40px;border-radius:10px;background:#E11D48;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;"><i class="bi bi-exclamation-triangle-fill"></i></div>
+    <div style="flex:1;">
+      <div class="alert-warning-title">You already have an active booking</div>
+      <div class="alert-warning-text" th:if="${activeBooking != null}">
+        Slot <strong th:text="${activeBooking.slotNumber}">S1</strong> · Status: <strong th:text="${activeBooking.status}">BOOKED</strong>. Please complete Parking Exit before making another booking.
+      </div>
+      <a href="/user/parking-exit"><i class="bi bi-box-arrow-right"></i> Go to Parking Exit</a>
+    </div>
+  </div>
+
+  <!-- ✅ TASK 6: Monthly Pass Notice ──────────────────────────────────── -->
+  <div th:if="${!hasActiveBooking and activePass != null}" class="alert-success">
+    <div style="width:40px;height:40px;border-radius:10px;background:#0D9488;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;"><i class="bi bi-patch-check-fill"></i></div>
+    <div>
+      <div class="alert-success-title">Monthly Pass Active</div>
+      <div class="alert-success-text">Your next booking will be confirmed instantly at <strong>₹0</strong> — no payment step needed.</div>
+    </div>
+  </div>
+
+  <div class="ph">
+    <h2><i class="bi bi-p-circle-fill" style="color:var(--primary);margin-right:8px;"></i>Book a Parking Slot</h2>
+    <div class="sub">Reserve your spot — real-time availability · instant confirmation</div>
+  </div>
+
+  <!-- ERROR ALERT -->
+  <div class="alert-error" th:if="${error}" style="display:flex;">
+    <i class="bi bi-exclamation-circle-fill"></i>
+    <span th:text="${error}">Error message</span>
+  </div>
+
+  <!-- ══ SEARCH BAR ══════════════════════════════════════════════════ -->
+  <div class="search-wrap">
+    <div class="search-input-wrap">
+      <i class="bi bi-search"></i>
+      <input type="text" id="searchInput" placeholder="Search by location (Baner, Hinjawadi…), block, floor or slot number…" oninput="handleSearch(this.value)" autocomplete="off"/>
+      <button class="search-clear" id="searchClearBtn" onclick="clearSearch()" title="Clear search"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="searchResults"></div>
+  </div>
+
+  <!-- ══ CURRENT LOCATION + ROUTE PANEL ══════════════════════════════ -->
+  <div class="loc-route-grid">
+    <!-- Current Location -->
+    <div class="loc-card">
+      <div class="loc-card-hdr"><i class="bi bi-crosshair2" style="color:#fff"></i><span>Your Location</span></div>
+      <div class="loc-card-body">
+        <button id="locBtn" onclick="detectCurrentLocation()"><i class="bi bi-geo-alt-fill"></i> Detect My Location</button>
+        <div id="currentLocPanel">
+          <div style="font-size:.78rem;font-weight:600;color:var(--green);margin-top:8px;"><i class="bi bi-check-circle-fill"></i> Location detected</div>
+          <div class="coord-row">
+            <div class="coord-chip">Lat: <span id="userLatSpan">—</span>°</div>
+            <div class="coord-chip">Lng: <span id="userLngSpan">—</span>°</div>
+          </div>
+          <div style="font-size:.72rem;color:var(--txt4);margin-top:6px"><i class="bi bi-info-circle"></i> Scroll down to see nearby parking sorted by distance.</div>
+        </div>
+      </div>
+    </div>
+    <!-- Route Info -->
+    <div class="loc-card">
+      <div class="loc-card-hdr"><i class="bi bi-signpost-split-fill" style="color:#fff"></i><span>Route to Parking</span></div>
+      <div class="loc-card-body">
+        <!-- Loading spinner -->
+        <div id="routeLoading" style="display:none;padding:14px 0;text-align:center;">
+          <div style="display:inline-block;width:22px;height:22px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;"></div>
+          <div style="font-size:.78rem;color:var(--txt4);margin-top:6px;">Calculating routes…</div>
+        </div>
+        <!-- Multi-route panel -->
+        <div id="routePanel">
+          <div class="route-dest-row">
+            <span class="rd-from"><i class="bi bi-circle-fill" style="color:#E11D48;font-size:.55rem;"></i> <span id="routeFromName">You</span></span>
+            <i class="bi bi-arrow-right rd-arrow"></i>
+            <span class="rd-to"><i class="bi bi-p-circle-fill" style="color:var(--teal);font-size:.75rem;"></i> <span id="routeDestName">—</span></span>
+          </div>
+          <div class="alt-routes" id="altRoutesList"></div>
+          <button id="clearRouteBtn" onclick="clearRoute()"><i class="bi bi-x-circle"></i> Clear Routes</button>
+        </div>
+        <div id="routePanelEmpty" style="font-size:.8rem;color:var(--txt4);padding-top:4px;">
+          <i class="bi bi-info-circle"></i> Detect your location first, then click <strong>🗺 Route</strong> on any parking location to see all route options.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAP HERO -->
+  <div class="map-hero">
+    <div class="map-hero-hdr">
+      <div>
+        <h3><i class="bi bi-map-fill"></i>&nbsp;<span th:text="${location.locationName}">ParkEase Main Lot</span></h3>
+        <p th:text="${location.address}">Shivajinagar, Pune, Maharashtra</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="map-legend" style="margin-right:8px;">
+          <div class="leg"><div class="leg-dot" style="background:#16A34A"></div> Available</div>
+          <div class="leg"><div class="leg-dot" style="background:#0D9488"></div> Booked</div>
+          <div class="leg"><div class="leg-dot" style="background:var(--rose)"></div> Occupied</div>
+          <div class="leg"><div class="leg-dot" style="background:#D97706"></div> Maintenance</div>
+          <div class="leg"><div class="leg-dot" style="background:var(--primary)"></div> Selected</div>
+        </div>
+        <div class="pulse-badge"><div class="pulse-dot"></div> LIVE</div>
+      </div>
+    </div>
+    <div id="parkingMap"></div>
+    <div class="map-foot">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div class="coord-badge"><i class="bi bi-crosshair2"></i><span th:text="${location.latitude + '° N, ' + location.longitude + '° E'}">18.52° N, 73.85° E</span></div>
+        <div class="coord-badge"><i class="bi bi-p-square-fill"></i><span th:text="'Slots S1–S' + ${location.totalSlots}">S1–S20</span></div>
+      </div>
+      <a th:href="'https://www.google.com/maps?q=' + ${location.latitude} + ',' + ${location.longitude}" target="_blank" class="btn-dir"><i class="bi bi-compass-fill"></i> Get Directions</a>
+    </div>
+  </div>
+
+  <!-- ══ NEARBY PARKING LOCATIONS ════════════════════════════════════ -->
+  <div id="nearbyPanel">
+    <div class="nearby-hdr"><i class="bi bi-geo-alt-fill" style="color:#fff"></i><span>Nearest Parking Locations</span><span style="font-size:.7rem;opacity:.8;margin-left:4px">(sorted by distance from you)</span></div>
+    <div id="nearbyList"></div>
+  </div>
+
+  <!-- BOOKING GRID -->
+  <div class="booking-grid">
+    <!-- FORM -->
+    <div>
+      <div class="form-card">
+        <div class="form-card-top">
+          <h3><i class="bi bi-calendar-plus"></i>&nbsp;New Reservation</h3>
+          <p>Fill in details → Select a slot → Confirm & Pay</p>
+        </div>
+        <div class="form-body">
+
+          <!-- ✅ TASK 4: Form locked when user has active booking -->
+          <div th:if="${hasActiveBooking}" style="text-align:center;padding:40px 20px;color:var(--txt3);">
+            <i class="bi bi-lock-fill" style="font-size:2rem;color:#FECACA;display:block;margin-bottom:10px;"></i>
+            <div style="font-weight:600;color:var(--txt2);">New booking is locked</div>
+            <div style="font-size:.85rem;margin-top:4px;">Complete Parking Exit on your current booking to unlock this form.</div>
+          </div>
+
+          <!-- Form only renders when no active booking -->
+          <form method="post" th:action="@{/user/book-parking}" id="bookForm" th:if="${!hasActiveBooking}">
+
+            <!-- DATE & TIME -->
+            <div class="sec-lbl"><span class="sec-icon">📅</span> Date & Time</div>
+            <div class="two-col mb-3">
+              <div>
+                <label class="fl">Booking Date <span class="req">*</span></label>
+                <div class="iw">
+                  <i class="bi bi-calendar3 fi"></i>
+                  <input type="date" name="bookingDate" id="bookingDate" class="finput" required th:min="${today}" onchange="validateTimeNotPast()"/>
+                </div>
+              </div>
+              <div>
+                <label class="fl">Vehicle Number <span class="req">*</span></label>
+                <div class="iw">
+                  <i class="bi bi-car-front-fill fi"></i>
+                  <input type="text" name="vehicleNumber" id="vehicleNo" class="finput" th:value="${user.vehicleNumber}" placeholder="e.g. MH12AB1234" required style="text-transform:uppercase"/>
+                </div>
+                <div class="fhint"><i class="bi bi-person-fill"></i>&nbsp;Auto-filled from profile</div>
+              </div>
+            </div>
+            <div class="two-col mb-4">
+              <div>
+                <label class="fl">Start Time <span class="req">*</span></label>
+                <div class="iw">
+                  <i class="bi bi-clock fi"></i>
+                  <input type="time" name="startTime" id="startTime" class="finput" required oninput="recalc();validateTimeNotPast();"/>
+                </div>
+              </div>
+              <div>
+                <label class="fl">End Time <span class="req">*</span></label>
+                <div class="iw">
+                  <i class="bi bi-clock-history fi"></i>
+                  <input type="time" name="endTime" id="endTime" class="finput" required oninput="recalc()"/>
+                </div>
+              </div>
+            </div>
+
+            <!-- Time validation hint -->
+            <div id="timeValidHint"></div>
+
+            <div class="dur-pill" id="durPill" style="display:none;">
+              <i class="bi bi-hourglass-split"></i>
+              <div><div class="dur-lbl">Duration</div><div class="dur-val" id="durVal">—</div></div>
+              <div style="margin-left:auto;text-align:right;"><div class="dur-lbl">Base Price</div><div class="dur-val" id="basePriceVal" style="color:var(--teal)">₹—</div></div>
+            </div>
+
+            <div class="mb-4"></div>
+
+            <!-- SLOT SELECTION -->
+            <div class="sec-lbl"><span class="sec-icon">🅿️</span> Select Slot <small style="font-size:.63rem;text-transform:none;letter-spacing:0;color:var(--teal)">(also clickable on map above)</small></div>
+            <div class="slot-grid" id="slotGrid">
+              <div th:each="slot : ${slots}"
+                   th:id="'slot-' + ${slot.slotNumber}"
+                   th:data-slot="${slot.slotNumber}"
+                   th:data-status="${slot.status}"
+                   th:data-booked="${!slot.selectable} ? 'true' : 'false'"
+                   th:class="${slot.status == 'AVAILABLE'} ? 'slot-btn avail' : (${slot.status == 'BOOKED'} ? 'slot-btn booked' : (${slot.status == 'OCCUPIED'} ? 'slot-btn occupied' : 'slot-btn maintenance'))"
+                   th:onclick="${slot.selectable} ? 'pickSlot(this)' : 'void(0)'"
+                   th:title="${slot.slotNumber + ' — ' + slot.status}">
+                <span class="si" th:text="${slot.status == 'AVAILABLE'} ? '🅿' : (${slot.status == 'BOOKED'} ? '🚗' : (${slot.status == 'OCCUPIED'} ? '✕' : '🔧'))"></span>
+                <span th:text="${slot.slotNumber}">S1</span>
+              </div>
+              <div th:if="${slots == null or slots.isEmpty()}" style="grid-column:1/-1;text-align:center;padding:24px;color:var(--txt4);font-size:.85rem;">
+                <i class="bi bi-grid-3x3-gap" style="font-size:1.6rem;display:block;margin-bottom:8px;"></i>
+                No parking slots are configured yet. Please check back soon.
+              </div>
+            </div>
+            <input type="hidden" name="slotNumber" id="slotInput"/>
+            <div class="slot-hint" id="slotHint"><i class="bi bi-exclamation-circle"></i>&nbsp;Please select a slot first</div>
+            <div class="sel-badge" id="selBadge">
+              <i class="bi bi-check-circle-fill" style="color:var(--primary)"></i>
+              Selected: <strong id="selBadgeName" style="color:var(--primary)">—</strong>
+            </div>
+
+            <div class="mb-4"></div>
+
+            <!-- COUPON -->
+            <div class="sec-lbl"><span class="sec-icon">🎟️</span> Discount Coupon</div>
+            <div class="coupon-wrap">
+              <div class="coupon-row">
+                <input type="text" id="couponInput" class="finput" placeholder="Enter coupon code (e.g. PARK20)" style="text-transform:uppercase"/>
+                <button type="button" class="btn-apply" onclick="applyCoupon()"><i class="bi bi-tag-fill"></i>&nbsp;Apply</button>
+              </div>
+              <input type="hidden" name="couponCode" id="couponHidden"/>
+              <input type="hidden" id="discountAmt" value="0"/>
+              <div class="coupon-result" id="couponResult"><i class="bi bi-check-circle-fill"></i><span id="couponMsg">—</span></div>
+            </div>
+
+            <div class="mb-4"></div>
+
+            <!-- SUMMARY -->
+            <div class="sec-lbl"><span class="sec-icon">💰</span> Price Summary</div>
+            <div class="summary-box">
+              <div class="sum-row"><span class="sum-lbl">Base Amount</span><span class="sum-val" id="sumBase">₹ —</span></div>
+              <div class="sum-row" id="discountRow" style="display:none;"><span class="sum-lbl" style="color:var(--green)">🎉 Coupon Discount</span><span class="sum-val discount" id="sumDiscount">−₹ 0</span></div>
+              <div class="sum-row"><span class="sum-lbl" style="font-weight:700;color:var(--txt)">Total Payable</span><span class="sum-total" id="sumTotal">₹ —</span></div>
+            </div>
+
+            <div class="mb-4"></div>
+
+            <!-- TERMS -->
+            <div class="sec-lbl"><span class="sec-icon">📋</span> Terms & Conditions</div>
+            <div class="terms-box">
+              <div class="terms-scroll">
+                <h6>📌 No Refund Policy</h6>
+                <p><strong>All payments are final and non-refundable.</strong> Once confirmed and payment processed, no refund will be issued for any reason.</p>
+                <h6>🅿️ Slot Usage</h6>
+                <p>Arrive within your booked time window. Overstay may incur additional charges at ₹10/extra hour.</p>
+                <h6>🛡️ Liability</h6>
+                <p>ParkEase is not responsible for theft, vandalism, or damage to your vehicle. Park at your own risk.</p>
+                <h6>🎟️ Coupons</h6>
+                <p>Non-transferable, cannot be combined. One coupon per booking only.</p>
+              </div>
+              <div class="terms-check-row">
+                <input type="checkbox" name="termsAccepted" id="termsCheck" value="true"/>
+                <label for="termsCheck">I have read and agree to the <span onclick="openTerms()" style="cursor:pointer;text-decoration:underline;color:var(--primary)">Terms & Conditions</span> including the <span style="color:var(--rose)">No Refund Policy.</span></label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-confirm" id="submitBtn" onclick="return validateForm()">
+              <i class="bi bi-lightning-charge-fill" th:if="${activePass == null}"></i>
+              <i class="bi bi-patch-check-fill" th:if="${activePass != null}"></i>
+              <span th:if="${activePass == null}">Confirm & Proceed to Payment</span>
+              <span th:if="${activePass != null}">Confirm Booking — ₹0 (Monthly Pass)</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDE PANEL -->
+    <div class="side-panel">
+      <div class="scard">
+        <div class="scard-hdr"><i class="bi bi-grid-3x3-gap-fill"></i> Slot Status Guide</div>
+        <div class="scard-body">
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:9px;">
+              <div style="width:13px;height:13px;border-radius:4px;background:#16A34A"></div>
+              <span style="font-size:.79rem;font-weight:600;color:var(--green)">Available — Click to select</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:#F0FDFA;border:1px solid #99F6E4;border-radius:9px;">
+              <div style="width:13px;height:13px;border-radius:4px;background:#0D9488"></div>
+              <span style="font-size:.79rem;font-weight:600;color:#0D9488">Booked — Not selectable</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--rose-l);border:1px solid #FECACA;border-radius:9px;">
+              <div style="width:13px;height:13px;border-radius:4px;background:var(--rose)"></div>
+              <span style="font-size:.79rem;font-weight:600;color:var(--rose)">Occupied — Not selectable</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:9px;">
+              <div style="width:13px;height:13px;border-radius:4px;background:#D97706"></div>
+              <span style="font-size:.79rem;font-weight:600;color:#D97706">Maintenance — Not selectable</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--primary-l);border:1px solid var(--primary-m);border-radius:9px;">
+              <div style="width:13px;height:13px;border-radius:4px;background:var(--primary)"></div>
+              <span style="font-size:.79rem;font-weight:600;color:var(--primary)">Selected — Your choice</span>
+            </div>
+          </div>
+          <div class="fhint" style="margin-top:10px"><i class="bi bi-info-circle"></i>&nbsp;Slot status is live from the database and updates automatically when Admin makes a change</div>
+        </div>
+      </div>
+
+      <div class="scard">
+        <div class="scard-hdr"><i class="bi bi-tags-fill"></i> Pricing</div>
+        <div class="scard-body">
+          <div class="pr"><span class="pr-lbl">First 1 hour</span><span class="pr-val" style="color:var(--primary)">₹40</span></div>
+          <div class="pr"><span class="pr-lbl">Per extra hour</span><span class="pr-val" style="color:var(--primary)">₹30</span></div>
+          <div class="pr"><span class="pr-lbl">Full day (8+ hrs)</span><span class="pr-val" style="color:var(--teal)">₹200</span></div>
+          <div class="pr"><span class="pr-lbl">2 hours</span><span class="pr-val" style="color:var(--green)">₹70</span></div>
+          <div class="pr"><span class="pr-lbl">3 hours</span><span class="pr-val" style="color:var(--green)">₹100</span></div>
+          <div class="pr"><span class="pr-lbl">Cancellation fee</span><span class="pr-val" style="color:var(--green)">Free</span></div>
+        </div>
+      </div>
+
+      <div class="scard">
+        <div class="scard-hdr"><i class="bi bi-shield-check-fill"></i> Booking Guidelines</div>
+        <div class="scard-body">
+          <div class="rule"><div class="rule-icon ok"><i class="bi bi-check2"></i></div><span>Booking date cannot be in the past</span></div>
+          <div class="rule"><div class="rule-icon ok"><i class="bi bi-check2"></i></div><span>End time must be after start time</span></div>
+          <div class="rule"><div class="rule-icon warn"><i class="bi bi-exclamation"></i></div><span>Only <strong>one active booking</strong> per user at a time</span></div>
+          <div class="rule"><div class="rule-icon ok"><i class="bi bi-check2"></i></div><span>Active Monthly Pass holders pay <strong>₹0</strong></span></div>
+          <div class="rule"><div class="rule-icon warn"><i class="bi bi-exclamation"></i></div><span>Must accept Terms & Conditions</span></div>
+          <div class="rule"><div class="rule-icon no"><i class="bi bi-x"></i></div><span><strong>No refunds</strong> after payment</span></div>
+          <div class="rule"><div class="rule-icon ok"><i class="bi bi-check2"></i></div><span>One coupon per booking</span></div>
+        </div>
+      </div>
+
+      <div class="scard">
+        <div class="scard-hdr"><i class="bi bi-stars"></i> Facilities</div>
+        <div class="scard-body">
+          <div class="fac-grid">
+            <div class="fac-chip"><i class="bi bi-lightning-charge-fill"></i> EV Charging</div>
+            <div class="fac-chip"><i class="bi bi-camera-video-fill"></i> CCTV</div>
+            <div class="fac-chip"><i class="bi bi-wifi"></i> Wi-Fi</div>
+            <div class="fac-chip"><i class="bi bi-lamp-fill"></i> 24hr Lighting</div>
+            <div class="fac-chip"><i class="bi bi-droplet-fill"></i> Car Wash</div>
+            <div class="fac-chip"><i class="bi bi-wheelchair"></i> Accessible</div>
+          </div>
+        </div>
+      </div>
+
+      <a href="/user/my-bookings" class="cta-book"><i class="bi bi-card-list"></i> View My Bookings</a>
+    </div>
+  </div>
+
+</div>
+<footer class="footer">
+  <div class="footer-copy">&copy; 2026 <strong>ParkEase</strong> · Designed by <strong>Ajit</strong></div>
+  <div class="footer-v">v1.0.0</div>
+</footer>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+const MAP_LAT=/*[[${location.latitude}]]*/18.5204;
+const MAP_LNG=/*[[${location.longitude}]]*/73.8567;
+const LOC_NAME=/*[[${location.locationName}]]*/'ParkEase Lot';
+const LOC_ADDR=/*[[${location.address}]]*/'Pune';
+
+// DB-driven slot data
+const SLOTS=/*[[${slots}]]*/[];
+const SLOT_STATUS={};
+SLOTS.forEach(s=>{SLOT_STATUS[s.slotNumber]=s.status;});
+const ALL_SLOTS=SLOTS.map(s=>s.slotNumber);
+
+function statusStyle(status){
+  switch(status){
+    case 'AVAILABLE':   return {color:'#16A34A', bg:'#F0FDF4', label:'Available'};
+    case 'BOOKED':      return {color:'#0D9488', bg:'#F0FDFA', label:'Booked'};
+    case 'OCCUPIED':    return {color:'#E11D48', bg:'#FFF1F2', label:'Occupied'};
+    case 'MAINTENANCE': return {color:'#D97706', bg:'#FFFBEB', label:'Maintenance'};
+    default:            return {color:'#64748B', bg:'#F1F5F9', label:status||'Unknown'};
+  }
+}
+function isSelectable(slotNumber){ return SLOT_STATUS[slotNumber]==='AVAILABLE'; }
+function slotIconChar(status){ return status==='AVAILABLE'?'🅿':status==='BOOKED'?'🚗':status==='OCCUPIED'?'✕':'🔧'; }
+function slotTileClass(status){ return status==='AVAILABLE'?'slot-btn avail':status==='BOOKED'?'slot-btn booked':status==='OCCUPIED'?'slot-btn occupied':'slot-btn maintenance'; }
+
+const map=L.map('parkingMap',{zoomControl:true}).setView([MAP_LAT,MAP_LNG],17);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
+
+const lotIcon=L.divIcon({html:`<div style="background:linear-gradient(135deg,#4F46E5,#0D9488);width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 4px 14px rgba(79,70,229,.4);display:flex;align-items:center;justify-content:center;"><span style="transform:rotate(45deg);font-size:1.1rem;">🅿</span></div>`,iconSize:[38,38],iconAnchor:[19,38],className:''});
+L.marker([MAP_LAT,MAP_LNG],{icon:lotIcon}).addTo(map).bindPopup(`<div style="font-family:'Inter',sans-serif;padding:4px;"><strong>${LOC_NAME}</strong><br/><small style="color:#64748B">${LOC_ADDR}</small></div>`).openPopup();
+
+const slotMarkers={};
+const COLS=4,OL=0.000045,OLG=0.000065,SL=MAP_LAT+0.0001,SLG=MAP_LNG-0.00012;
+ALL_SLOTS.forEach((slot,idx)=>{
+  const row=Math.floor(idx/COLS),col=idx%COLS;
+  const lat=SL-(row*OL),lng=SLG+(col*OLG);
+  const status=SLOT_STATUS[slot];
+  const selectable=status==='AVAILABLE';
+  const {color,bg,label}=statusStyle(status);
+  const si=L.divIcon({html:`<div style="background:${bg};border:2px solid ${color};border-radius:6px;padding:2px 5px;font-size:.62rem;font-weight:700;color:${color};font-family:'JetBrains Mono',monospace;box-shadow:0 2px 6px rgba(0,0,0,.1);white-space:nowrap;cursor:${selectable?'pointer':'not-allowed'};">${slot}</div>`,iconSize:[32,20],iconAnchor:[16,10],className:''});
+  const marker=L.marker([lat,lng],{icon:si}).addTo(map);
+  marker.bindPopup(`<div style="font-family:'Inter',sans-serif;padding:2px 4px;"><strong>Slot ${slot}</strong> <span style="color:${color};font-weight:700;">${label}</span></div>`);
+  if(selectable){marker.on('click',()=>{const el=document.getElementById('slot-'+slot);if(el)pickSlot(el);map.setView([lat,lng],18);});}
+  slotMarkers[slot]={marker,lat,lng};
+});
+
+function highlightMapSlot(slot){
+  ALL_SLOTS.forEach(s=>{
+    const m=slotMarkers[s];if(!m)return;
+    const {color,bg}=statusStyle(SLOT_STATUS[s]);
+    m.marker.setIcon(L.divIcon({html:`<div style="background:${bg};border:2px solid ${color};border-radius:6px;padding:2px 5px;font-size:.62rem;font-weight:700;color:${color};font-family:'JetBrains Mono',monospace;box-shadow:0 2px 6px rgba(0,0,0,.1);white-space:nowrap;">${s}</div>`,iconSize:[32,20],iconAnchor:[16,10],className:''}));
+  });
+  if(slot&&slotMarkers[slot]){const m=slotMarkers[slot];m.marker.setIcon(L.divIcon({html:`<div style="background:#4F46E5;border:2px solid #fff;border-radius:6px;padding:2px 5px;font-size:.62rem;font-weight:700;color:#fff;font-family:'JetBrains Mono',monospace;box-shadow:0 4px 12px rgba(79,70,229,.4);white-space:nowrap;">${slot} ✓</div>`,iconSize:[40,22],iconAnchor:[20,11],className:''}));map.setView([m.lat,m.lng],18);}
+}
+
+function pickSlot(el){
+  if(el.dataset.booked==='true')return;
+  document.querySelectorAll('.slot-btn').forEach(b=>{
+    if(b.dataset.booked!=='true'){b.className=slotTileClass(b.dataset.status||'AVAILABLE');const si=b.querySelector('.si');if(si)si.textContent=slotIconChar(b.dataset.status||'AVAILABLE');}
+  });
+  el.className='slot-btn selected'; const si=el.querySelector('.si'); if(si)si.textContent='✓';
+  const slot=el.dataset.slot;
+  document.getElementById('slotInput').value=slot;
+  document.getElementById('slotHint').style.display='none';
+  document.getElementById('selBadgeName').textContent=slot;
+  document.getElementById('selBadge').style.display='flex';
+  highlightMapSlot(slot);
+}
+
+async function refreshSlots(){
+  const slotInputEl=document.getElementById('slotInput');
+  if(!slotInputEl)return;
+
+  let fresh;
+  try{
+    const res=await fetch('/user/api/slots');
+    if(!res.ok)return;
+    fresh=await res.json();
+  }catch(e){ return; }
+
+  fresh.forEach(s=>{SLOT_STATUS[s.slotNumber]=s.status;});
+
+  const selectedSlot=slotInputEl.value;
+
+  document.querySelectorAll('#slotGrid .slot-btn[data-slot]').forEach(el=>{
+    const slot=el.dataset.slot;
+    const status=SLOT_STATUS[slot];
+    if(!status||slot===selectedSlot)return;
+    const selectable=status==='AVAILABLE';
+    el.dataset.booked=selectable?'false':'true';
+    el.dataset.status=status;
+    el.className=slotTileClass(status);
+    el.onclick=selectable?function(){pickSlot(el);}:null;
+    const si=el.querySelector('.si'); if(si)si.textContent=slotIconChar(status);
+  });
+
+  if(selectedSlot && SLOT_STATUS[selectedSlot]!=='AVAILABLE'){
+    slotInputEl.value='';
+    document.getElementById('selBadge').style.display='none';
+    document.getElementById('slotHint').textContent='That slot was just taken — please pick another.';
+    document.getElementById('slotHint').style.display='block';
+    const el=document.getElementById('slot-'+selectedSlot);
+    if(el){const status=SLOT_STATUS[selectedSlot];el.dataset.booked='true';el.dataset.status=status;el.className=slotTileClass(status);const si=el.querySelector('.si');if(si)si.textContent=slotIconChar(status);}
+  }
+
+  highlightMapSlot(slotInputEl.value||null);
+}
+setInterval(refreshSlots, 8000);
+
+let currentBasePrice=0,currentDiscount=0;
+function calcPrice(s,e){const[sh,sm]=s.split(':').map(Number);const[eh,em]=e.split(':').map(Number);const mins=(eh*60+em)-(sh*60+sm);if(mins<=0)return null;const hrs=mins/60;let price;if(hrs>=8)price=200;else if(hrs<=1)price=40;else price=40+(hrs-1)*30;return{mins,hrs,price:Math.round(price)};}
+function recalc(){const s=document.getElementById('startTime').value;const e=document.getElementById('endTime').value;const pill=document.getElementById('durPill');if(!s||!e)return;const r=calcPrice(s,e);if(r&&r.price>0){const h=Math.floor(r.mins/60),m=r.mins%60;document.getElementById('durVal').textContent=(h>0?h+' hr ':' ')+(m>0?m+' min':'');document.getElementById('basePriceVal').textContent='₹'+r.price;pill.style.display='flex';currentBasePrice=r.price;updateSummary();}else{pill.style.display='none';currentBasePrice=0;updateSummary();}if(document.getElementById('couponHidden').value)applyCoupon();}
+function updateSummary(){const disc=currentDiscount;const total=Math.max(0,currentBasePrice-disc);document.getElementById('sumBase').textContent=currentBasePrice>0?'₹'+currentBasePrice:'₹ —';document.getElementById('sumTotal').textContent=total>0?'₹'+total:'₹ —';const dr=document.getElementById('discountRow');if(disc>0){document.getElementById('sumDiscount').textContent='−₹'+disc;dr.style.display='flex';}else{dr.style.display='none';}}
+
+async function applyCoupon(){const code=document.getElementById('couponInput').value.trim();const result=document.getElementById('couponResult');if(!code){currentDiscount=0;document.getElementById('couponHidden').value='';result.style.display='none';updateSummary();return;}if(currentBasePrice<=0){showCouponMsg(false,'Please enter date/time first.');return;}try{const res=await fetch(`/user/validate-coupon?code=${encodeURIComponent(code)}&amount=${currentBasePrice}`);const data=await res.json();if(data.valid){currentDiscount=data.discountAmt;document.getElementById('couponHidden').value=code;showCouponMsg(true,`${data.message} (${data.description})`);}else{currentDiscount=0;document.getElementById('couponHidden').value='';showCouponMsg(false,data.message);}updateSummary();}catch{showCouponMsg(false,'Could not validate. Please try again.');}}
+function showCouponMsg(ok,msg){const el=document.getElementById('couponResult');el.className='coupon-result '+(ok?'ok':'bad');el.style.display='flex';el.children[0].className=ok?'bi bi-check-circle-fill':'bi bi-x-circle-fill';document.getElementById('couponMsg').textContent=msg;}
+
+function openTerms(){document.getElementById('termsModal').classList.add('show');}
+function closeTerms(){document.getElementById('termsModal').classList.remove('show');}
+function acceptTerms(){document.getElementById('termsCheck').checked=true;closeTerms();}
+document.getElementById('termsModal').addEventListener('click',function(e){if(e.target===this)closeTerms();});
+
+function validateForm(){
+  const slot=document.getElementById('slotInput').value;
+  if(!slot){document.getElementById('slotHint').style.display='block';document.getElementById('slotGrid').scrollIntoView({behavior:'smooth',block:'center'});return false;}
+  const s=document.getElementById('startTime').value;
+  const e=document.getElementById('endTime').value;
+  if(s&&e){const[sh,sm]=s.split(':').map(Number);const[eh,em]=e.split(':').map(Number);if((eh*60+em)<=(sh*60+sm)){alert('⏰ End time must be after start time!');return false;}}
+  if(!validateTimeNotPast()){
+    document.getElementById('startTime').scrollIntoView({behavior:'smooth',block:'center'});
+    return false;
+  }
+  if(!document.getElementById('termsCheck').checked){alert('📋 Please accept the Terms & Conditions.');document.querySelector('.terms-box').scrollIntoView({behavior:'smooth'});return false;}
+  return true;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   7. DATE / TIME VALIDATION  — block past times when date = today
+   ════════════════════════════════════════════════════════════════════ */
+function validateTimeNotPast(){
+  const dateVal=document.getElementById('bookingDate').value;
+  const startVal=document.getElementById('startTime').value;
+  const hint=document.getElementById('timeValidHint');
+  if(!dateVal||!startVal){if(hint)hint.style.display='none';return true;}
+  const today=new Date();
+  const todayStr=today.toISOString().split('T')[0];
+  if(dateVal===todayStr){
+    const[sh,sm]=startVal.split(':').map(Number);
+    const nowH=today.getHours(),nowM=today.getMinutes();
+    if((sh*60+sm)<(nowH*60+nowM)){
+      if(hint){
+        const cur=String(nowH).padStart(2,'0')+':'+String(nowM).padStart(2,'0');
+        hint.innerHTML='<i class="bi bi-exclamation-triangle-fill"></i> Start time <strong>'+startVal+'</strong> is in the past. Current time is <strong>'+cur+'</strong>. Please select a future time.';
+        hint.style.display='block';
+      }
+      return false;
+    }
+  }
+  if(hint)hint.style.display='none';
+  return true;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   2. SEARCH FUNCTIONALITY — DB-driven search by location/block/floor/slot
+   ════════════════════════════════════════════════════════════════════ */
+let _searchTimeout;
+function handleSearch(q){
+  const clearBtn=document.getElementById('searchClearBtn');
+  clearBtn.style.display=q?'block':'none';
+  q=q.trim();
+  const rd=document.getElementById('searchResults');
+  if(!q){rd.style.display='none';return;}
+  clearTimeout(_searchTimeout);
+  _searchTimeout=setTimeout(async()=>{
+    try{
+      const res=await fetch('/user/api/search?q='+encodeURIComponent(q));
+      const data=await res.json();
+      _renderSearch(data,rd);
+    }catch(e){rd.style.display='none';}
+  },280);
+}
+function clearSearch(){
+  document.getElementById('searchInput').value='';
+  document.getElementById('searchResults').style.display='none';
+  document.getElementById('searchClearBtn').style.display='none';
+}
+function _renderSearch(data,container){
+  container.innerHTML='';
+  const locs=data.locations||[];
+  const slots=data.slots||[];
+  if(!locs.length&&!slots.length){
+    container.innerHTML='<div style="padding:12px 16px;font-size:.82rem;color:var(--txt3)"><i class="bi bi-search"></i> No results found</div>';
+    container.style.display='block';return;
+  }
+  if(locs.length){
+    const h=document.createElement('div');
+    h.style.cssText='padding:6px 14px 4px;font-size:.67rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.09em;background:var(--bg);border-bottom:1px solid var(--border);';
+    h.innerHTML='<i class="bi bi-geo-alt-fill" style="color:var(--teal)"></i> Parking Locations';
+    container.appendChild(h);
+    locs.forEach(loc=>{
+      const d=document.createElement('div');
+      d.style.cssText='padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;';
+      d.innerHTML='<div><div style="font-weight:600;font-size:.84rem;color:var(--txt)">'+loc.locationName+'</div><div style="font-size:.72rem;color:var(--txt3)">'+loc.address+' &nbsp;·&nbsp; <span style="color:var(--green)">'+loc.availableSlots+' slots free</span></div></div>'
+        +(userLatLng?'<span style="font-size:.78rem;font-weight:700;color:var(--primary)">'+_dist(userLatLng[0],userLatLng[1],loc.latitude,loc.longitude).toFixed(1)+' km</span>':'');
+      d.onmouseenter=()=>d.style.background='var(--primary-l)';
+      d.onmouseleave=()=>d.style.background='';
+      d.onclick=()=>{
+        map.setView([loc.latitude,loc.longitude],16);
+        _addLocMarker(loc);
+        if(_locMarkers[loc.id])_locMarkers[loc.id].openPopup();
+        document.getElementById('searchInput').value=loc.locationName;
+        document.getElementById('searchClearBtn').style.display='block';
+        container.style.display='none';
+      };
+      container.appendChild(d);
+    });
+  }
+  if(slots.length){
+    const h=document.createElement('div');
+    h.style.cssText='padding:6px 14px 4px;font-size:.67rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.09em;background:var(--bg);border-bottom:1px solid var(--border);';
+    h.innerHTML='<i class="bi bi-p-circle-fill" style="color:var(--primary)"></i> Matching Slots';
+    container.appendChild(h);
+    slots.forEach(slot=>{
+      const avail=slot.status==='AVAILABLE';
+      const d=document.createElement('div');
+      d.style.cssText='padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;';
+      d.innerHTML='<div><div style="font-weight:600;font-size:.84rem;color:var(--txt)">Slot '+slot.slotNumber+' &nbsp;<span style="font-size:.68rem;background:'+(avail?'var(--green-l)':'var(--rose-l)')+';color:'+(avail?'var(--green)':'var(--rose)')+';border-radius:6px;padding:2px 7px;font-weight:700;">'+slot.status+'</span></div>'
+        +'<div style="font-size:.72rem;color:var(--txt3)">Block: '+(slot.block||'—')+' &nbsp;·&nbsp; Floor: '+(slot.floor||'—')+'</div></div>';
+      d.onmouseenter=()=>d.style.background='var(--primary-l)';
+      d.onmouseleave=()=>d.style.background='';
+      d.onclick=()=>{
+        if(avail){const el=document.getElementById('slot-'+slot.slotNumber);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});pickSlot(el);}}
+        container.style.display='none';
+      };
+      container.appendChild(d);
+    });
+  }
+  container.style.display='block';
+}
+// Close search results when clicking outside
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.search-wrap'))document.getElementById('searchResults').style.display='none';
+});
+
+/* ════════════════════════════════════════════════════════════════════
+   3 & 4. CURRENT LOCATION + ROUTE CALCULATION
+   Uses OSRM public routing API + Leaflet polyline
+   ════════════════════════════════════════════════════════════════════ */
+let userLatLng=null,_userMarker=null;
+const _locMarkers={};
+
+function detectCurrentLocation(){
+  if(!navigator.geolocation){alert('Geolocation is not supported by your browser.');return;}
+  const btn=document.getElementById('locBtn');
+  btn.innerHTML='<i class="bi bi-broadcast"></i> Detecting…';
+  btn.disabled=true;
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      userLatLng=[pos.coords.latitude,pos.coords.longitude];
+      _showUserMarker(userLatLng);
+      document.getElementById('userLatSpan').textContent=pos.coords.latitude.toFixed(5);
+      document.getElementById('userLngSpan').textContent=pos.coords.longitude.toFixed(5);
+      document.getElementById('currentLocPanel').style.display='block';
+      btn.innerHTML='<i class="bi bi-check-circle-fill"></i> Location Detected';
+      btn.disabled=false;
+      _loadNearby();
+    },
+    err=>{
+      btn.innerHTML='<i class="bi bi-geo-alt-fill"></i> Detect My Location';
+      btn.disabled=false;
+      alert('Could not detect location: '+err.message+'\n\nTip: Allow location access in your browser settings.');
+    },
+    {enableHighAccuracy:true,timeout:10000}
+  );
+}
+
+function _showUserMarker(ll){
+  if(_userMarker)map.removeLayer(_userMarker);
+  const icon=L.divIcon({
+    html:'<div style="background:#E11D48;width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px rgba(225,29,72,.35);animation:pulse 1.5s infinite;"></div>',
+    iconSize:[16,16],iconAnchor:[8,8],className:''
+  });
+  _userMarker=L.marker(ll,{icon,zIndexOffset:1000}).addTo(map)
+    .bindPopup('<div style="font-family:\'Inter\',sans-serif;font-weight:700;font-size:.85rem;">📍 Your Location</div><div style="font-size:.72rem;color:#64748B;">Lat: '+ll[0].toFixed(5)+'<br>Lng: '+ll[1].toFixed(5)+'</div>').openPopup();
+  map.setView(ll,14);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   5. MULTI-ROUTE (Google Maps Style) + LIVE TRAFFIC
+   ── Uses OSRM public API with alternatives=3
+   ── Three routes drawn in different colors; click to highlight
+   ── Traffic level derived from time-of-day (OSRM has no traffic data)
+   ════════════════════════════════════════════════════════════════════ */
+
+// Route style config — color + label + tag
+const _ROUTE_CFG = [
+  { color:'#4F46E5', label:'Route 1 – Fastest',         tag:'⚡ Recommended', weight:6, opacity:.92 },
+  { color:'#16A34A', label:'Route 2 – Less Traffic',     tag:'🌿 Less Traffic', weight:4, opacity:.80 },
+  { color:'#F59E0B', label:'Route 3 – Shortest Path',    tag:'📏 Shortest',     weight:4, opacity:.80 },
+];
+
+// Active route polylines & state
+let _routePolylines = [];   // array of L.Polyline
+let _activeRouteIdx = 0;
+let _lastRouteDest  = null;
+
+// ── Traffic level based on current hour (local time) ─────────────────
+function _getTrafficLevel(){
+  const h = new Date().getHours();
+  if((h>=7&&h<10)||(h>=17&&h<21)) return {level:'heavy',   label:'Heavy',    note:'Rush-hour traffic expected',    color:'#DC2626'};
+  if((h>=10&&h<12)||(h>=12&&h<17)) return {level:'moderate',label:'Moderate', note:'Typical daytime traffic',        color:'#D97706'};
+  return                                   {level:'light',   label:'Light',    note:'Road conditions look clear',     color:'#16A34A'};
+}
+
+// ── Apply traffic delay multiplier to OSRM base duration ─────────────
+function _trafficMultiplier(level){ return {heavy:1.35, moderate:1.15, light:1.0}[level]; }
+
+// ── Main showRoute — fetches up to 3 alternatives from OSRM ──────────
+async function showRoute(destLat, destLng, destName){
+  if(!userLatLng){
+    alert('Please click "Detect My Location" first, then try again.');
+    document.getElementById('locBtn').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+
+  // Show spinner, hide panel
+  _clearPolylines();
+  document.getElementById('routeLoading').style.display='block';
+  document.getElementById('routePanel').style.display='none';
+  document.getElementById('routePanelEmpty').style.display='none';
+  document.getElementById('routeDestName').textContent=destName;
+  _lastRouteDest={lat:destLat,lng:destLng,name:destName};
+
+  const url=`https://router.project-osrm.org/route/v1/driving/`
+    +`${userLatLng[1]},${userLatLng[0]};${destLng},${destLat}`
+    +`?overview=full&geometries=geojson&alternatives=3`;
+
+  let routes;
+  try{
+    const res=await fetch(url);
+    const json=await res.json();
+    if(json.code!=='Ok'||!json.routes?.length){
+      document.getElementById('routeLoading').style.display='none';
+      document.getElementById('routePanelEmpty').style.display='block';
+      alert('No routes found. Please try again.');
+      return;
+    }
+    routes=json.routes;
+  }catch(e){
+    document.getElementById('routeLoading').style.display='none';
+    document.getElementById('routePanelEmpty').style.display='block';
+    alert('Could not fetch routes. Check your internet connection.');
+    return;
+  }
+
+  const traffic=_getTrafficLevel();
+  const tfMul=_trafficMultiplier(traffic.level);
+  const allBounds=[];
+  const routeList=document.getElementById('altRoutesList');
+  routeList.innerHTML='';
+
+  // Sort: routes[0]=fastest (OSRM default), routes[1]=alt, find shortest distance among them
+  // Re-order: fastest, then sort remainder by distance for Route 3
+  const sorted=[...routes];
+  if(sorted.length>2){
+    // keep [0] as fastest; find min-distance among [1..n] for "shortest"
+    const rest=sorted.slice(1).sort((a,b)=>a.distance-b.distance);
+    sorted.splice(1,rest.length,...rest);
+  }
+  const displayRoutes=sorted.slice(0,3);
+
+  displayRoutes.forEach((route,i)=>{
+    const cfg=_ROUTE_CFG[i];
+    const coords=route.geometry.coordinates.map(c=>[c[1],c[0]]);
+    const distKm=(route.distance/1000).toFixed(1);
+    const baseEta=Math.round(route.duration/60);
+    const trafficEta=i===0?Math.round(baseEta*tfMul):Math.round(baseEta*(1+(tfMul-1)*(0.6-i*0.15)));
+    allBounds.push(...coords);
+
+    // Draw polyline — active on top, inactive thinner
+    const pl=L.polyline(coords,{
+      color: cfg.color,
+      weight: i===0?cfg.weight:cfg.weight-1,
+      opacity: i===0?cfg.opacity:cfg.opacity-0.3,
+      lineJoin:'round',
+      lineCap:'round',
+    }).addTo(map);
+    pl.bindPopup(
+      `<div style="font-family:'Inter',sans-serif;padding:4px;min-width:180px;">
+        <div style="font-weight:800;color:${cfg.color};font-size:.85rem;">${cfg.label}</div>
+        <div style="font-size:.78rem;color:#64748B;margin:3px 0;">${destName}</div>
+        <div style="display:flex;gap:10px;margin-top:5px;">
+          <span style="font-weight:700;color:#1E293B;font-size:.82rem;font-family:'JetBrains Mono',monospace;">${distKm} km</span>
+          <span style="font-weight:700;color:${cfg.color};font-size:.82rem;font-family:'JetBrains Mono',monospace;">~${trafficEta} min</span>
+        </div>
+        <div style="margin-top:5px;display:flex;align-items:center;gap:5px;">
+          <span style="width:8px;height:8px;background:${traffic.color};border-radius:50%;display:inline-block;"></span>
+          <span style="font-size:.7rem;font-weight:700;color:${traffic.color};">Traffic: ${traffic.label}</span>
+        </div>
+        <button onclick="selectRoute(${i})" style="margin-top:8px;width:100%;background:${cfg.color};color:#fff;border:none;border-radius:7px;padding:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;">Use This Route</button>
+      </div>`
+    );
+    pl.on('click',()=>selectRoute(i));
+    _routePolylines.push(pl);
+
+    // Route card in sidebar
+    const card=document.createElement('div');
+    card.className='alt-route-item'+(i===0?' active':'');
+    card.id='routeCard'+i;
+    card.style.setProperty('--rc',cfg.color);
+    card.innerHTML=`
+      <div class="art-top">
+        <span class="art-label">${cfg.label}</span>
+        <span class="art-tag">${cfg.tag}</span>
+      </div>
+      <div class="art-stats">
+        <div class="art-stat"><i class="bi bi-rulers" style="color:${cfg.color}"></i><strong>${distKm} km</strong></div>
+        <div class="art-stat"><i class="bi bi-clock" style="color:${cfg.color}"></i><strong>~${trafficEta} min</strong></div>
+        ${i===0?`<div class="art-stat" style="margin-left:auto;"><i class="bi bi-check-circle-fill" style="color:${cfg.color}"></i><span style="color:${cfg.color};font-weight:700;font-size:.72rem;">Selected</span></div>`:''}
+      </div>
+      <div class="traffic-row">
+        <span class="traffic-dot ${traffic.level}"></span>
+        <span class="traffic-label ${traffic.level}">Traffic: ${traffic.label}</span>
+        <span class="traffic-note">— ${traffic.note}</span>
+      </div>`;
+    card.onclick=()=>selectRoute(i);
+    routeList.appendChild(card);
+  });
+
+  // Fit map to all routes
+  if(allBounds.length) map.fitBounds(L.latLngBounds(allBounds),{padding:[50,50]});
+
+  // Select route 0 (fastest) as default active on the map
+  _activeRouteIdx=0;
+  _applyRouteHighlight(0,displayRoutes.length);
+
+  document.getElementById('routeLoading').style.display='none';
+  document.getElementById('routePanel').style.display='block';
+  // Scroll route panel into view
+  document.getElementById('routePanel').closest('.loc-card').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── Select a route (highlight it, push others back) ──────────────────
+function selectRoute(idx){
+  _activeRouteIdx=idx;
+  _applyRouteHighlight(idx,_routePolylines.length);
+  // Update card active states
+  document.querySelectorAll('.alt-route-item').forEach((c,i)=>{
+    c.classList.toggle('active',i===idx);
+    const selEl=c.querySelector('.art-stat:last-child i.bi-check-circle-fill');
+    if(selEl) c.querySelector('.art-stat:last-child').remove();
+    if(i===idx){
+      const statsDiv=c.querySelector('.art-stats');
+      const sel=document.createElement('div');
+      sel.className='art-stat';
+      sel.style.marginLeft='auto';
+      sel.innerHTML=`<i class="bi bi-check-circle-fill" style="color:${_ROUTE_CFG[idx].color}"></i><span style="color:${_ROUTE_CFG[idx].color};font-weight:700;font-size:.72rem;">Selected</span>`;
+      statsDiv.appendChild(sel);
+    }
+  });
+  // Bring selected polyline to front
+  _routePolylines.forEach((pl,i)=>{ try{ if(i===idx)pl.bringToFront(); }catch(e){} });
+}
+function _applyRouteHighlight(activeIdx,total){
+  _routePolylines.forEach((pl,i)=>{
+    const cfg=_ROUTE_CFG[i];
+    if(i===activeIdx){
+      pl.setStyle({weight:cfg.weight+1,opacity:.95,color:cfg.color});
+    } else {
+      pl.setStyle({weight:cfg.weight-2,opacity:.35,color:cfg.color});
+    }
+  });
+}
+
+// ── Clear all route polylines ─────────────────────────────────────────
+function _clearPolylines(){
+  _routePolylines.forEach(pl=>{ try{map.removeLayer(pl);}catch(e){} });
+  _routePolylines=[];
+}
+function clearRoute(){
+  _clearPolylines();
+  _lastRouteDest=null;
+  document.getElementById('routePanel').style.display='none';
+  document.getElementById('routePanelEmpty').style.display='block';
+  document.getElementById('altRoutesList').innerHTML='';
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   6. NEARBY LOCATIONS — sorted by Haversine distance
+   ════════════════════════════════════════════════════════════════════ */
+function _dist(lat1,lon1,lat2,lon2){
+  const R=6371,dL=(lat2-lat1)*Math.PI/180,dG=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dL/2)*Math.sin(dL/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dG/2)*Math.sin(dG/2);
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+async function _loadNearby(){
+  if(!userLatLng)return;
+  let locs;
+  try{const r=await fetch('/user/api/locations');locs=await r.json();}catch(e){return;}
+  locs.forEach(l=>l._d=_dist(userLatLng[0],userLatLng[1],l.latitude,l.longitude));
+  locs.sort((a,b)=>a._d-b._d);
+  const list=document.getElementById('nearbyList');
+  list.innerHTML='';
+  locs.slice(0,6).forEach(loc=>{
+    const eta=Math.round(loc._d/35*60);
+    const avail=loc.availableSlots||0;
+    const div=document.createElement('div');
+    div.className='nearby-item';
+    div.innerHTML=`
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;font-size:.85rem;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${loc.locationName}</div>
+        <div style="font-size:.72rem;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${loc.address}</div>
+        <div style="font-size:.72rem;margin-top:3px;"><span style="color:var(--green);font-weight:600;"><i class="bi bi-p-circle-fill"></i> ${avail} slots free</span></div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;margin-left:12px;">
+        <div style="font-weight:800;font-size:.9rem;color:var(--primary)">${loc._d.toFixed(1)} km</div>
+        <div style="font-size:.7rem;color:var(--txt4);">~${eta} min</div>
+        <button onclick="showRoute(${loc.latitude},${loc.longitude},'${loc.locationName.replace(/'/g,"\\'")}')"
+          style="margin-top:5px;background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border:none;border-radius:7px;padding:5px 11px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:0 2px 6px rgba(79,70,229,.3);">
+          <i class="bi bi-signpost-split"></i> Route
+        </button>
+      </div>`;
+    list.appendChild(div);
+    _addLocMarker(loc);
+  });
+  document.getElementById('nearbyPanel').style.display='block';
+  document.getElementById('nearbyPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   1. LOAD ALL LOCATIONS + SLOTS FROM DB ON MAP INIT
+   ════════════════════════════════════════════════════════════════════ */
+function _addLocMarker(loc){
+  if(_locMarkers[loc.id])return;
+  const icon=L.divIcon({
+    html:`<div style="background:linear-gradient(135deg,#0D9488,#0F766E);width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 3px 10px rgba(13,148,136,.45);display:flex;align-items:center;justify-content:center;"><span style="transform:rotate(45deg);font-size:1rem;line-height:1;">🅿</span></div>`,
+    iconSize:[34,34],iconAnchor:[17,34],className:''
+  });
+  const m=L.marker([loc.latitude,loc.longitude],{icon}).addTo(map);
+  m.bindPopup(`<div style="font-family:'Inter',sans-serif;padding:4px;min-width:170px;">
+    <div style="font-weight:700;font-size:.88rem;color:#1E293B;">${loc.locationName}</div>
+    <div style="font-size:.72rem;color:#64748B;margin-top:2px;">${loc.address}</div>
+    <div style="margin-top:5px;font-size:.78rem;">
+      <span style="color:#16A34A;font-weight:700;"><i class="bi bi-check-circle-fill"></i> ${loc.availableSlots||0} slots available</span>
+    </div>
+    <button onclick="showRoute(${loc.latitude},${loc.longitude},'${loc.locationName.replace(/'/g,"\\'")}')"
+      style="margin-top:8px;width:100%;background:linear-gradient(135deg,#4F46E5,#0D9488);color:#fff;border:none;border-radius:7px;padding:7px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;">
+      <i class="bi bi-signpost-split-fill"></i> Get Route
+    </button>
+  </div>`);
+  _locMarkers[loc.id]=m;
+}
+
+async function _loadAllLocationsOnMap(){
+  try{
+    const r=await fetch('/user/api/locations');
+    const locs=await r.json();
+    locs.forEach(l=>_addLocMarker(l));
+  }catch(e){}
+}
+// Auto-load all parking locations on map when page opens
+document.addEventListener('DOMContentLoaded',()=>{ setTimeout(_loadAllLocationsOnMap,800); });
+
+document.getElementById('bookingDate')?.setAttribute('min', new Date().toISOString().split('T')[0]);
+document.getElementById('vehicleNo')?.addEventListener('input',function(){this.value=this.value.toUpperCase();});
+document.getElementById('couponInput')?.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();applyCoupon();}});
+/*]]>*/
+</script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ParkEase – Complete Payment</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<!-- QR Code Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--p:#4F46E5;--pd:#3730A3;--pl:#EEF2FF;--pm:#C7D2FE;--t:#0D9488;--tl:#CCFBF1;--rose:#E11D48;--rose-l:#FFF1F2;--amber:#D97706;--amber-l:#FFFBEB;--green:#16A34A;--green-l:#F0FDF4;--bg:#F8FAFC;--white:#fff;--border:#E2E8F0;--txt:#0F172A;--txt2:#334155;--txt3:#64748B;--txt4:#94A3B8;--sb-w:250px;--nb-h:64px;--r:12px;--shadow:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 16px rgba(0,0,0,.1);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.sb-gem{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;flex-shrink:0;}
+.sb-brand{font-size:1.05rem;font-weight:800;} .sb-brand span{color:var(--p);}
+.sb-body{padding:16px 10px;flex:1;}
+.sb-sec{font-size:.6rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.12em;padding:0 10px;margin:18px 0 6px;}
+.sb-sec:first-child{margin-top:0;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--txt3);font-size:.84rem;font-weight:500;transition:all .18s;margin-bottom:2px;}
+.sb-link i{font-size:.95rem;width:18px;text-align:center;}
+.sb-link:hover{background:var(--bg);color:var(--txt);}
+.sb-link.active{background:var(--pl);color:var(--p);font-weight:600;}
+.sb-link.danger:hover{background:var(--rose-l);color:var(--rose);}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;}
+.sb-fn{font-size:.8rem;font-weight:600;} .sb-fr{font-size:.62rem;color:var(--txt4);}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;z-index:100;box-shadow:var(--shadow);}
+.nb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nb-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;}
+.nb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;}
+.nb-name{font-size:.82rem;font-weight:600;}
+.nb-role{font-size:.62rem;background:var(--pl);color:var(--p);border-radius:20px;padding:2px 8px;font-weight:700;}
+.btn-logout{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;color:var(--rose);cursor:pointer;}
+.btn-logout:hover{background:var(--rose-l);border-color:var(--rose);}
+
+.main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+.content{padding:28px;flex:1;}
+
+/* PAGE HEADER */
+.ph{margin-bottom:24px;}
+.ph h2{font-size:1.35rem;font-weight:800;letter-spacing:-.03em;margin-bottom:4px;}
+.ph-crumb{display:flex;align-items:center;gap:6px;font-size:.73rem;color:var(--txt4);}
+.ph-crumb .cur{color:var(--p);font-weight:600;}
+
+/* PAYMENT GRID */
+.pay-grid{display:grid;grid-template-columns:1fr 380px;gap:24px;}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-md);overflow:hidden;}
+.card-hdr{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.card-title{font-size:.95rem;font-weight:700;}
+.card-sub{font-size:.74rem;color:var(--txt4);margin-top:2px;}
+.card-body{padding:24px;}
+
+/* METHOD GRID */
+.method-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;}
+.method-card{border:2px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all .18s;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--white);position:relative;}
+.method-card:hover{border-color:var(--pm);background:var(--pl);}
+.method-card.selected{border-color:var(--p);background:var(--pl);box-shadow:0 0 0 3px rgba(79,70,229,.12);}
+.method-card.selected::after{content:'✓';position:absolute;top:8px;right:10px;font-size:.7rem;font-weight:800;color:var(--p);}
+.method-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.method-name{font-size:.78rem;font-weight:700;color:var(--txt2);}
+.method-card.selected .method-name{color:var(--p);}
+
+/* INPUT PANEL */
+.input-panel{display:none;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;animation:fadeIn .2s ease;}
+.input-panel.show{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+.form-label{font-size:.8rem;font-weight:600;color:var(--txt);margin-bottom:5px;display:block;}
+.form-ctrl{border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;font-size:.875rem;font-family:'Inter',sans-serif;color:var(--txt);background:var(--white);width:100%;outline:none;transition:all .18s;margin-bottom:12px;}
+.form-ctrl:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+.card-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+/* ── QR CODE BOX ── */
+.qr-section{background:linear-gradient(135deg,#0C0F1A,#1e1b4b);border-radius:14px;padding:22px;margin-bottom:16px;text-align:center;display:none;}
+.qr-section.show{display:block;}
+.qr-title{font-size:.78rem;font-weight:700;color:rgba(255,255,255,.6);margin-bottom:14px;letter-spacing:.06em;text-transform:uppercase;}
+.qr-wrapper{background:#fff;border-radius:12px;padding:14px;display:inline-block;margin-bottom:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);}
+#qrcode canvas, #qrcode img{display:block;}
+.qr-info{font-size:.73rem;color:rgba(255,255,255,.55);line-height:1.6;}
+.qr-amount{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:800;color:#4ADE80;margin:8px 0;}
+.qr-upi-id{font-size:.75rem;color:rgba(255,255,255,.7);background:rgba(255,255,255,.1);border-radius:8px;padding:5px 12px;display:inline-block;margin-top:6px;font-family:'JetBrains Mono',monospace;}
+
+/* UPI APPS */
+.upi-apps{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.upi-app{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 13px;font-size:.74rem;font-weight:600;color:var(--txt2);cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:5px;}
+.upi-app:hover{border-color:var(--pm);background:var(--pl);color:var(--p);}
+
+/* PAY BUTTON */
+.btn-pay{width:100%;background:linear-gradient(135deg,var(--p),var(--t));color:#fff;border:none;border-radius:12px;padding:15px;font-size:.95rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .25s;box-shadow:0 4px 18px rgba(79,70,229,.3);display:flex;align-items:center;justify-content:center;gap:9px;}
+.btn-pay:hover{transform:translateY(-2px);box-shadow:0 7px 24px rgba(79,70,229,.4);}
+
+/* SECURE ROW */
+.secure-row{display:flex;justify-content:center;gap:16px;margin-top:12px;flex-wrap:wrap;}
+.secure-badge{display:flex;align-items:center;gap:5px;font-size:.71rem;color:var(--txt4);}
+.trust-row{display:flex;justify-content:center;gap:16px;margin-top:8px;flex-wrap:wrap;}
+.trust-item{display:flex;align-items:center;gap:5px;font-size:.7rem;color:var(--green);font-weight:600;}
+
+/* BOOKING SUMMARY CARD */
+.booking-hero{background:linear-gradient(135deg,var(--p) 0%,var(--pd) 50%,var(--t) 100%);border-radius:12px;padding:22px;margin-bottom:18px;position:relative;overflow:hidden;}
+.booking-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:130px;height:130px;background:rgba(255,255,255,.08);border-radius:50%;}
+.bh-slot{font-family:'JetBrains Mono',monospace;font-size:2.2rem;font-weight:800;color:#fff;line-height:1;}
+.bh-slot-lbl{font-size:.68rem;color:rgba(255,255,255,.6);margin-top:2px;}
+.bh-right{text-align:right;}
+.bh-date-val{font-size:.9rem;font-weight:700;color:#fff;}
+.bh-date-lbl{font-size:.68rem;color:rgba(255,255,255,.6);margin-top:2px;}
+.bh-row{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;}
+
+/* SUMMARY ROWS */
+.sum-rows{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.sum-item{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.sum-lbl{font-size:.68rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.sum-val{font-size:.87rem;font-weight:700;font-family:'JetBrains Mono',monospace;}
+
+/* AMOUNT BOX */
+.amount-box{background:linear-gradient(135deg,var(--pl),var(--tl));border:2px solid var(--pm);border-radius:12px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;margin-top:16px;}
+.amt-val{font-size:1.9rem;font-weight:800;color:var(--p);font-family:'JetBrains Mono',monospace;}
+.amt-lbl{font-size:.72rem;font-weight:600;color:var(--txt3);margin-bottom:3px;}
+.amt-breakdown{text-align:right;font-size:.72rem;color:var(--txt4);}
+
+/* STEPS */
+.steps-list{list-style:none;}
+.step-item{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px;}
+.step-item:last-child{margin-bottom:0;}
+.step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0;}
+.step-num.done{background:var(--green);color:#fff;}
+.step-num.active{background:var(--p);color:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.2);}
+.step-num.pending{background:var(--bg);color:var(--txt4);border:1.5px solid var(--border);}
+.step-title{font-size:.83rem;font-weight:700;margin-bottom:2px;}
+.step-sub{font-size:.73rem;color:var(--txt4);}
+.step-line{width:2px;height:16px;background:var(--border);margin-left:13px;}
+
+.footer{background:var(--white);border-top:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;}
+.footer-copy{font-size:.76rem;color:var(--txt4);} .footer-copy strong{color:var(--p);}
+.footer-v{font-family:'JetBrains Mono',monospace;font-size:.64rem;color:var(--txt4);background:var(--bg);border:1px solid var(--border);padding:3px 9px;border-radius:6px;}
+
+@media(max-width:1100px){.pay-grid{grid-template-columns:1fr;}}
+@media(max-width:768px){:root{--sb-w:0px;}.sidebar{display:none;}.navbar{left:0;padding-left:16px;}.content{padding:16px;}.card-row{grid-template-columns:1fr;}.method-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem">🅿</div>
+    <div><div class="sb-brand">Park<span>Ease</span></div><div style="font-size:.6rem;color:var(--txt4)">Parking Management</div></div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Main Menu</div>
+    <a th:href="@{/user/dashboard}"        class="sb-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a th:href="@{/user/book-parking}"     class="sb-link"><i class="bi bi-p-circle-fill"></i> Book Parking</a>
+    <a th:href="@{/user/my-bookings}"      class="sb-link active"><i class="bi bi-card-list"></i> My Bookings</a>
+    <a th:href="@{/user/parking-location}" class="sb-link"><i class="bi bi-geo-alt-fill"></i> Parking Map</a>
+    <a th:href="@{/user/monthly-pass}"     class="sb-link"><i class="bi bi-ticket-perforated-fill"></i> Monthly Pass</a>
+    <a th:href="@{/user/parking-exit}"     class="sb-link"><i class="bi bi-door-open-fill"></i> Parking Exit</a>
+    <div class="sb-sec">Account</div>
+    <a th:href="@{/user/profile}"          class="sb-link"><i class="bi bi-person-circle"></i> My Profile</a>
+    <a th:href="@{/user/contact}"          class="sb-link"><i class="bi bi-headset"></i> Contact Us</a>
+    <a th:href="@{/logout}"               class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+    <div><div class="sb-fn" th:text="${user.name}">Ajit Kumar</div><div class="sb-fr" th:text="${user.role}">USER</div></div>
+  </div>
+</aside>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div>
+    <div style="font-size:.9rem;font-weight:700;"><i class="bi bi-credit-card-fill me-2" style="color:var(--p)"></i>Complete Payment</div>
+    <div style="font-size:.73rem;color:var(--txt4);">
+      <a th:href="@{/user/dashboard}" style="color:var(--txt4)">Home</a> ›
+      <a th:href="@{/user/my-bookings}" style="color:var(--txt4)">My Bookings</a> ›
+      <span style="color:var(--p);font-weight:600">Payment</span>
+    </div>
+  </div>
+  <div class="nb-right">
+    <div class="nb-chip">
+      <div class="nb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+      <span class="nb-name" th:text="${user.name}">Ajit Kumar</span>
+      <span class="nb-role" th:text="${user.role}">USER</span>
+    </div>
+    <a th:href="@{/logout}" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+</nav>
+
+<main class="main">
+<div class="content">
+
+  <div class="ph">
+    <h2><i class="bi bi-credit-card-fill me-2" style="color:var(--p)"></i>Complete Payment</h2>
+    <div class="ph-crumb">
+      <i class="bi bi-house-fill" style="font-size:.7rem"></i>
+      <a th:href="@{/user/dashboard}">Home</a> ›
+      <a th:href="@{/user/my-bookings}">My Bookings</a> ›
+      <span class="cur">Payment</span>
+    </div>
+  </div>
+
+  <div class="pay-grid">
+
+    <!-- ════ LEFT: PAYMENT FORM ════ -->
+    <div>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-icon" style="background:var(--pl);color:var(--p)"><i class="bi bi-credit-card-fill"></i></div>
+          <div>
+            <div class="card-title">Choose Payment Method</div>
+            <div class="card-sub">Select how you'd like to pay securely</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <form method="post" th:action="@{/user/payment}" id="payForm">
+            <input type="hidden" name="bookingId" th:value="${booking.id}"/>
+            <input type="hidden" name="amount" th:value="${amount}"/>
+            <input type="hidden" name="paymentMethod" id="selectedMethod"/>
+
+            <!-- METHOD SELECTION -->
+            <div class="method-grid">
+              <div class="method-card" onclick="selectMethod('CARD',this)">
+                <div class="method-icon" style="background:#FFFBEB">💳</div>
+                <div class="method-name">Credit / Debit Card</div>
+              </div>
+              <div class="method-card" onclick="selectMethod('UPI',this)">
+                <div class="method-icon" style="background:var(--green-l)">📱</div>
+                <div class="method-name">UPI / QR Code</div>
+              </div>
+              <div class="method-card" onclick="selectMethod('NET_BANKING',this)">
+                <div class="method-icon" style="background:var(--pl)">🏦</div>
+                <div class="method-name">Net Banking</div>
+              </div>
+              <div class="method-card" onclick="selectMethod('CASH',this)">
+                <div class="method-icon" style="background:var(--tl)">💵</div>
+                <div class="method-name">Cash at Counter</div>
+              </div>
+            </div>
+
+            <!-- CARD PANEL -->
+            <div class="input-panel" id="panel-CARD">
+              <div style="margin-bottom:12px;">
+                <label class="form-label">Card Number</label>
+                <input type="text" class="form-ctrl" placeholder="1234  5678  9012  3456" maxlength="19" oninput="fmtCard(this)" style="font-family:'JetBrains Mono',monospace;letter-spacing:.1em;"/>
+              </div>
+              <div class="card-row">
+                <div>
+                  <label class="form-label">Expiry</label>
+                  <input type="text" class="form-ctrl" placeholder="MM / YY" maxlength="7" oninput="fmtExp(this)" style="font-family:'JetBrains Mono',monospace;"/>
+                </div>
+                <div>
+                  <label class="form-label">CVV</label>
+                  <input type="password" class="form-ctrl" placeholder="•••" maxlength="3" style="font-family:'JetBrains Mono',monospace;letter-spacing:.2em;"/>
+                </div>
+              </div>
+              <label class="form-label">Cardholder Name</label>
+              <input type="text" class="form-ctrl" placeholder="Name as on card"/>
+            </div>
+
+            <!-- UPI / QR PANEL -->
+            <div class="input-panel" id="panel-UPI">
+              <!-- QR CODE DISPLAY -->
+              <div class="qr-section show" id="qrSection">
+                <div class="qr-title">📱 Scan to Pay</div>
+                <div class="qr-wrapper">
+                  <div id="qrcode"></div>
+                </div>
+                <div class="qr-amount" th:text="'₹' + ${amount}">₹120</div>
+                <div class="qr-info">Scan with any UPI app to pay</div>
+                <div class="qr-upi-id">parkease@upi</div>
+              </div>
+              <!-- OR manually enter UPI ID -->
+              <div style="text-align:center;font-size:.75rem;color:var(--txt4);margin:12px 0;font-weight:600;">— OR ENTER UPI ID —</div>
+              <label class="form-label">UPI ID</label>
+              <input type="text" class="form-ctrl" id="upiId" placeholder="yourname@upi" oninput="updateQR()"/>
+              <div style="font-size:.7rem;color:var(--txt4);margin-top:-8px;margin-bottom:10px;">e.g. ajit@okaxis · 9999999999@paytm</div>
+              <div class="upi-apps">
+                <div class="upi-app" onclick="setUPI('ajit@okaxis')">📱 GPay</div>
+                <div class="upi-app" onclick="setUPI('ajit@ybl')">🔵 PhonePe</div>
+                <div class="upi-app" onclick="setUPI('ajit@paytm')">🅿️ Paytm</div>
+                <div class="upi-app" onclick="setUPI('ajit@upi')">🟣 BHIM</div>
+              </div>
+            </div>
+
+            <!-- NET BANKING PANEL -->
+            <div class="input-panel" id="panel-NET_BANKING">
+              <label class="form-label">Select Your Bank</label>
+              <select class="form-ctrl">
+                <option value="">-- Choose Bank --</option>
+                <option>State Bank of India</option>
+                <option>HDFC Bank</option>
+                <option>ICICI Bank</option>
+                <option>Axis Bank</option>
+                <option>Kotak Mahindra Bank</option>
+                <option>Punjab National Bank</option>
+                <option>Bank of Baroda</option>
+                <option>Other</option>
+              </select>
+              <div style="background:var(--pl);border:1px solid var(--pm);border-radius:9px;padding:10px 13px;font-size:.78rem;color:var(--pd);">
+                <i class="bi bi-info-circle-fill me-1"></i>You'll be redirected to your bank's secure portal after clicking Pay.
+              </div>
+            </div>
+
+            <!-- CASH PANEL -->
+            <div class="input-panel" id="panel-CASH">
+              <div style="display:flex;align-items:flex-start;gap:12px;background:var(--amber-l);border:1px solid #FDE68A;border-radius:10px;padding:14px;">
+                <i class="bi bi-info-circle-fill" style="color:var(--amber);font-size:1.2rem;flex-shrink:0;"></i>
+                <div>
+                  <div style="font-size:.83rem;font-weight:700;color:#92400E;margin-bottom:3px;">Pay at Counter</div>
+                  <div style="font-size:.76rem;color:#92400E;">Your booking is reserved. Pay
+                    <strong th:text="'₹' + ${amount}">₹120</strong> at the parking counter before entry. Show this booking confirmation at the gate.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PAY BUTTON -->
+            <button type="submit" class="btn-pay" id="payBtn" onclick="return validatePayment()">
+              <i class="bi bi-lock-fill"></i>
+              Pay ₹<span th:text="${amount}">120</span> Securely
+            </button>
+            <div class="secure-row">
+              <div class="secure-badge"><i class="bi bi-shield-lock-fill" style="color:var(--green)"></i> SSL Secured</div>
+              <div class="secure-badge"><i class="bi bi-lock-fill" style="color:var(--green)"></i> 256-bit Encrypted</div>
+              <div class="secure-badge"><i class="bi bi-patch-check-fill" style="color:var(--p)"></i> PCI Compliant</div>
+            </div>
+            <div class="trust-row">
+              <div class="trust-item"><i class="bi bi-check-circle-fill"></i> Instant Confirmation</div>
+              <div class="trust-item"><i class="bi bi-check-circle-fill"></i> Secure Payment</div>
+              <div class="trust-item"><i class="bi bi-check-circle-fill"></i> 24/7 Support</div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ RIGHT: BOOKING SUMMARY ════ -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+
+      <!-- BOOKING DETAILS -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-icon" style="background:var(--green-l);color:var(--green)"><i class="bi bi-receipt"></i></div>
+          <div>
+            <div class="card-title">Booking Summary</div>
+            <div class="card-sub" th:text="'Booking #' + ${booking.id}">Booking #1024</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="booking-hero">
+            <div class="bh-row">
+              <div>
+                <div class="bh-slot" th:text="${booking.slotNumber}">S4</div>
+                <div class="bh-slot-lbl">Parking Slot</div>
+              </div>
+              <div class="bh-right">
+                <div class="bh-date-val" th:text="${#temporals.format(booking.bookingDate,'dd MMM yyyy')}">27 Feb 2026</div>
+                <div class="bh-date-lbl">Booking Date</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sum-rows">
+            <div class="sum-item">
+              <div class="sum-lbl">Start Time</div>
+              <div class="sum-val" th:text="${#temporals.format(booking.startTime,'hh:mm a')}">10:00 AM</div>
+            </div>
+            <div class="sum-item">
+              <div class="sum-lbl">End Time</div>
+              <div class="sum-val" th:text="${#temporals.format(booking.endTime,'hh:mm a')}">12:30 PM</div>
+            </div>
+            <div class="sum-item">
+              <div class="sum-lbl">Duration</div>
+              <div class="sum-val"
+                   th:with="h=${booking.duration/60},m=${booking.duration%60}"
+                   th:text="${h>0?(h+'h '):''} + ${m>0?(m+'m'):''}">2h 30m</div>
+            </div>
+            <div class="sum-item">
+              <div class="sum-lbl">Vehicle</div>
+              <div class="sum-val" th:text="${booking.vehicleNumber != null ? booking.vehicleNumber : user.vehicleNumber}">MH12AB1234</div>
+            </div>
+          </div>
+
+          <!-- COUPON DISCOUNT DISPLAY -->
+          <div th:if="${booking.couponCode != null}" style="background:linear-gradient(135deg,var(--amber-l),#FEFCE8);border:2px dashed #FCD34D;border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;">
+            <div style="width:36px;height:36px;border-radius:9px;background:var(--amber);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;"><i class="bi bi-ticket-perforated-fill"></i></div>
+            <div style="flex:1;">
+              <div style="font-size:.78rem;font-weight:700;color:#92400E;text-transform:uppercase;letter-spacing:.06em;">Coupon Applied</div>
+              <div style="font-size:.87rem;font-weight:700;color:#78350F;"><span th:text="${booking.couponCode}">PARK20</span> — <span style="color:var(--green)">−₹<span th:text="${booking.discount}">20</span></span></div>
+            </div>
+          </div>
+
+          <div class="amount-box">
+            <div>
+              <div class="amt-lbl">Total Payable</div>
+              <div class="amt-val">₹<span th:text="${amount}">120</span></div>
+            </div>
+            <div class="amt-breakdown">
+              <div th:if="${booking.discount > 0}">
+                <div>Base amount: ₹<span th:text="${booking.amount + booking.discount}">140</span></div>
+                <div style="color:var(--green);font-weight:600">Coupon discount: −₹<span th:text="${booking.discount}">20</span></div>
+              </div>
+              <div th:if="${booking.discount == 0}">
+                <div>Base fare: ₹40</div>
+                <div>+ Extra hours</div>
+              </div>
+              <div style="color:var(--green);font-weight:700;margin-top:2px">No hidden charges</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOOKING PROGRESS STEPS -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-icon" style="background:var(--pl);color:var(--p)"><i class="bi bi-list-check"></i></div>
+          <div><div class="card-title">Booking Progress</div></div>
+        </div>
+        <div class="card-body">
+          <ul class="steps-list">
+            <li class="step-item">
+              <div class="step-num done"><i class="bi bi-check"></i></div>
+              <div>
+                <div class="step-title">Slot Selected</div>
+                <div class="step-sub" th:text="${booking.slotNumber} + ' — ' + ${#temporals.format(booking.bookingDate,'dd MMM')}">S4 — 27 Feb</div>
+              </div>
+            </li>
+            <div class="step-line"></div>
+            <li class="step-item">
+              <div class="step-num done"><i class="bi bi-check"></i></div>
+              <div>
+                <div class="step-title">Booking Created</div>
+                <div class="step-sub" th:text="${booking.couponCode != null ? 'Coupon ' + booking.couponCode + ' applied' : 'Slot reserved successfully'}">Coupon PARK20 applied</div>
+              </div>
+            </li>
+            <div class="step-line"></div>
+            <li class="step-item">
+              <div class="step-num active">3</div>
+              <div>
+                <div class="step-title" style="color:var(--p)">Complete Payment</div>
+                <div class="step-sub">Select method & pay</div>
+              </div>
+            </li>
+            <div class="step-line"></div>
+            <li class="step-item">
+              <div class="step-num pending">4</div>
+              <div>
+                <div class="step-title" style="color:var(--txt4)">Parking Activated</div>
+                <div class="step-sub">Your slot goes live</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- NEED HELP -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-icon" style="background:var(--tl);color:var(--t)"><i class="bi bi-headset"></i></div>
+          <div><div class="card-title">Need Help?</div></div>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:9px;font-size:.8rem;">
+              <i class="bi bi-telephone-fill" style="color:var(--p)"></i>
+              <span><strong>Call:</strong> 1800-123-4567</span>
+            </div>
+            <a th:href="@{/user/contact}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--pl);border:1px solid var(--pm);border-radius:9px;font-size:.8rem;font-weight:600;color:var(--p);">
+              <i class="bi bi-chat-dots-fill"></i> Contact Support
+            </a>
+            <a th:href="@{/user/my-bookings}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:9px;font-size:.8rem;font-weight:600;color:var(--txt2);">
+              <i class="bi bi-arrow-left-circle"></i> Back to My Bookings
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-copy">&copy; 2026 <strong>ParkEase</strong> · Designed by <strong>Ajit</strong></div>
+  <div class="footer-v">v2.0</div>
+</footer>
+</main>
+
+<script th:inline="javascript">
+/*<![CDATA[*/
+var AMOUNT = /*[[${amount}]]*/ 120;
+var BOOKING_ID = /*[[${booking.id}]]*/ 1;
+var SLOT = /*[[${booking.slotNumber}]]*/ 'S4';
+
+// ── Generate QR on page load ──────────────────────────────────────
+var qrGenerated = false;
+function generateQR(upiId, amount) {
+  document.getElementById('qrcode').innerHTML = '';
+  var upiString = 'upi://pay?pa=' + (upiId || 'parkease@upi') +
+    '&pn=ParkEase&am=' + amount +
+    '&cu=INR&tn=Booking+' + BOOKING_ID + '+Slot+' + SLOT;
+  new QRCode(document.getElementById('qrcode'), {
+    text: upiString,
+    width: 180,
+    height: 180,
+    colorDark: '#0F172A',
+    colorLight: '#FFFFFF',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
+
+function updateQR() {
+  var id = document.getElementById('upiId').value || 'parkease@upi';
+  generateQR(id, AMOUNT);
+}
+
+function setUPI(id) {
+  document.getElementById('upiId').value = id;
+  generateQR(id, AMOUNT);
+}
+
+// ── Select payment method ─────────────────────────────────────────
+function selectMethod(method, el) {
+  document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('selectedMethod').value = method;
+  document.querySelectorAll('.input-panel').forEach(p => p.classList.remove('show'));
+  var panel = document.getElementById('panel-' + method);
+  if (panel) panel.classList.add('show');
+
+  // Generate QR when UPI selected
+  if (method === 'UPI' && !qrGenerated) {
+    setTimeout(() => { generateQR('parkease@upi', AMOUNT); qrGenerated = true; }, 100);
+  }
+}
+
+// ── Card formatters ───────────────────────────────────────────────
+function fmtCard(el) {
+  var v = el.value.replace(/\s+/g,'').replace(/[^0-9]/gi,'');
+  var parts = [];
+  for (var i = 0; i < v.length; i += 4) parts.push(v.substring(i, i+4));
+  el.value = parts.join('  ');
+}
+function fmtExp(el) {
+  var v = el.value.replace(/\D/g,'');
+  if (v.length >= 2) v = v.substring(0,2) + ' / ' + v.substring(2);
+  el.value = v;
+}
+
+// ── Validate before submit ────────────────────────────────────────
+function validatePayment() {
+  var method = document.getElementById('selectedMethod').value;
+  if (!method) { alert('⚠️ Please select a payment method first.'); return false; }
+  return true;
+}
+/*]]>*/
+</script>
+
+</body>
+</html>

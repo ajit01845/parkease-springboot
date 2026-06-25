@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ParkEase – Monthly Pass</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+:root {
+  --primary:   #4F46E5;
+  --primary-l: #EEF2FF;
+  --primary-m: #C7D2FE;
+  --primary-d: #3730A3;
+  --teal:      #0D9488;
+  --teal-l:    #CCFBF1;
+  --rose:      #E11D48;
+  --rose-l:    #FFF1F2;
+  --green:     #16A34A;
+  --green-l:   #F0FDF4;
+  --amber:     #D97706;
+  --amber-l:   #FFFBEB;
+  --purple:    #7C3AED;
+  --purple-l:  #F5F3FF;
+  --bg:        #F8FAFC;
+  --white:     #FFFFFF;
+  --border:    #E2E8F0;
+  --txt:       #0F172A;
+  --txt2:      #334155;
+  --txt3:      #64748B;
+  --txt4:      #94A3B8;
+  --sb-w:      250px;
+  --nb-h:      64px;
+  --shadow:    0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:#F1F5F9;} ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.sb-gem{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;flex-shrink:0;box-shadow:0 4px 12px rgba(79,70,229,.3);}
+.sb-brand{font-size:1.05rem;font-weight:800;color:var(--txt);letter-spacing:-.02em;} .sb-brand span{color:var(--primary);}
+.sb-body{padding:16px 10px;flex:1;}
+.sb-sec{font-size:.6rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.12em;padding:0 10px;margin:18px 0 6px;}
+.sb-sec:first-child{margin-top:0;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--txt3);font-size:.84rem;font-weight:500;transition:all .18s;margin-bottom:2px;}
+.sb-link i{font-size:.95rem;width:18px;text-align:center;}
+.sb-link:hover{background:var(--bg);color:var(--txt);}
+.sb-link.active{background:var(--primary-l);color:var(--primary);font-weight:600;}
+.sb-link.danger:hover{background:var(--rose-l);color:var(--rose);}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;flex-shrink:0;}
+.sb-fn{font-size:.8rem;font-weight:600;color:var(--txt);} .sb-fr{font-size:.62rem;color:var(--txt4);}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px;z-index:100;box-shadow:var(--shadow);}
+.nb-title{font-size:.9rem;font-weight:700;color:var(--txt);}
+.nb-crumb{font-size:.73rem;color:var(--txt4);} .nb-crumb .cur{color:var(--primary);font-weight:600;}
+.nb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nb-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;}
+.nb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;}
+.nb-name{font-size:.82rem;font-weight:600;color:var(--txt);}
+.btn-logout{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;color:var(--rose);cursor:pointer;transition:all .18s;}
+.btn-logout:hover{background:var(--rose-l);border-color:var(--rose);}
+
+/* LAYOUT */
+.main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+.content{padding:28px;flex:1;}
+.ph{margin-bottom:24px;}
+.ph h2{font-size:1.4rem;font-weight:800;color:var(--txt);letter-spacing:-.03em;margin-bottom:4px;}
+.ph .sub{font-size:.77rem;color:var(--txt4);}
+
+/* ALERTS */
+.alert{padding:13px 16px;border-radius:10px;font-size:.84rem;font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+.alert-success{background:var(--green-l);color:var(--green);border:1.5px solid #BBF7D0;}
+.alert-error{background:var(--rose-l);color:var(--rose);border:1.5px solid #FECACA;}
+
+/* ACTIVE PASS CARD */
+.active-pass-card{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 40%,#0f766e 100%);border-radius:20px;padding:28px;margin-bottom:28px;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(79,70,229,.35);}
+.active-pass-card::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(255,255,255,.06);border-radius:50%;}
+.active-pass-card::after{content:'';position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;background:rgba(255,255,255,.04);border-radius:50%;}
+.pass-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+.pass-logo{display:flex;align-items:center;gap:10px;}
+.pass-logo-gem{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.pass-logo-name{font-size:1.1rem;font-weight:800;color:#fff;letter-spacing:-.02em;}
+.pass-logo-sub{font-size:.68rem;color:rgba(255,255,255,.5);}
+.pass-type-badge{background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);border-radius:30px;padding:6px 18px;font-size:.78rem;font-weight:800;color:#fff;letter-spacing:.05em;text-transform:uppercase;}
+
+.pass-middle{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+.pass-stat{text-align:center;}
+.pass-stat .ps-label{font-size:.62rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;}
+.pass-stat .ps-value{font-size:1rem;font-weight:800;color:#fff;font-family:'JetBrains Mono',monospace;}
+.pass-stat .ps-sub{font-size:.65rem;color:rgba(255,255,255,.4);margin-top:2px;}
+
+.pass-code-row{background:rgba(0,0,0,.25);border-radius:12px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;}
+.pass-code-label{font-size:.65rem;color:rgba(255,255,255,.5);margin-bottom:3px;}
+.pass-code-value{font-size:1rem;font-weight:800;color:#A5B4FC;font-family:'JetBrains Mono',monospace;letter-spacing:.1em;}
+.pass-progress-wrap{margin-top:14px;}
+.pass-progress-label{display:flex;justify-content:space-between;font-size:.68rem;color:rgba(255,255,255,.5);margin-bottom:5px;}
+.pass-progress-bar{height:7px;background:rgba(255,255,255,.15);border-radius:10px;overflow:hidden;}
+.pass-progress-fill{height:100%;background:linear-gradient(90deg,#4ADE80,#A5B4FC);border-radius:10px;transition:width .8s ease;}
+
+/* NO PASS */
+.no-pass-banner{background:linear-gradient(135deg,var(--primary-l),var(--teal-l));border:1.5px solid var(--primary-m);border-radius:16px;padding:22px 26px;margin-bottom:28px;display:flex;align-items:center;gap:16px;}
+.no-pass-icon{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;box-shadow:0 4px 14px rgba(79,70,229,.3);}
+.no-pass-text h4{font-size:.95rem;font-weight:700;color:var(--primary);margin-bottom:4px;}
+.no-pass-text p{font-size:.78rem;color:var(--txt3);margin:0;}
+
+/* PLAN GRID */
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:32px;}
+.plan-card{background:var(--white);border:2px solid var(--border);border-radius:18px;overflow:hidden;transition:all .2s;cursor:pointer;position:relative;}
+.plan-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.12);}
+.plan-card.popular{border-color:var(--primary);box-shadow:0 0 0 4px rgba(79,70,229,.1);}
+.popular-tag{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;font-size:.65rem;font-weight:800;padding:4px 16px;border-radius:0 0 10px 10px;letter-spacing:.05em;white-space:nowrap;}
+.plan-top{padding:22px 20px 16px;text-align:center;}
+.plan-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto 12px;}
+.plan-icon.basic{background:linear-gradient(135deg,#DBEAFE,#BFDBFE);}
+.plan-icon.standard{background:linear-gradient(135deg,var(--primary-l),var(--primary-m));}
+.plan-icon.premium{background:linear-gradient(135deg,#F5F3FF,#DDD6FE);}
+.plan-name{font-size:1rem;font-weight:800;color:var(--txt);margin-bottom:4px;}
+.plan-price{font-size:2rem;font-weight:800;color:var(--primary);font-family:'JetBrains Mono',monospace;margin-bottom:2px;}
+.plan-duration{font-size:.74rem;color:var(--txt4);}
+.plan-divider{height:1px;background:var(--border);margin:0 20px;}
+.plan-features{padding:16px 20px;}
+.plan-feat{display:flex;align-items:center;gap:8px;font-size:.79rem;color:var(--txt2);margin-bottom:8px;}
+.plan-feat:last-child{margin-bottom:0;}
+.plan-feat i{color:var(--green);font-size:.85rem;}
+.plan-feat i.no{color:var(--txt4);}
+.plan-select-btn{margin:4px 20px 20px;width:calc(100% - 40px);border:none;border-radius:10px;padding:11px;font-size:.87rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;}
+.plan-select-btn.basic-btn{background:var(--bg);border:1.5px solid var(--border);color:var(--txt2);}
+.plan-select-btn.basic-btn:hover{background:var(--primary-l);border-color:var(--primary);color:var(--primary);}
+.plan-select-btn.standard-btn{background:linear-gradient(135deg,var(--primary),var(--primary-d));color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.3);}
+.plan-select-btn.premium-btn{background:linear-gradient(135deg,var(--purple),#6D28D9);color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.3);}
+
+/* BUY MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--white);border-radius:18px;width:500px;max-width:95vw;box-shadow:0 24px 64px rgba(0,0,0,.2);animation:slideUp .3s ease;}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-top{background:linear-gradient(135deg,var(--primary),var(--teal));padding:20px 24px;border-radius:18px 18px 0 0;display:flex;justify-content:space-between;align-items:center;}
+.modal-top h5{font-size:1rem;font-weight:700;color:#fff;margin:0;}
+.modal-close{background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:7px;width:30px;height:30px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:rgba(255,255,255,.25);}
+.modal-body{padding:24px;}
+
+label.fl{display:block;font-size:.79rem;font-weight:600;color:var(--txt2);margin-bottom:6px;}
+.finput,.finput-select{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;font-size:.875rem;font-family:'Inter',sans-serif;color:var(--txt);background:var(--bg);transition:all .18s;outline:none;appearance:none;margin-bottom:14px;}
+.finput:focus,.finput-select:focus{border-color:var(--primary);background:var(--white);box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+.modal-summary{background:linear-gradient(135deg,var(--primary-l),var(--teal-l));border:1.5px solid var(--primary-m);border-radius:12px;padding:14px 18px;margin:16px 0;}
+.ms-row{display:flex;justify-content:space-between;padding:5px 0;font-size:.82rem;border-bottom:1px dashed rgba(79,70,229,.15);}
+.ms-row:last-child{border-bottom:none;padding-top:10px;}
+.ms-label{color:var(--txt3);}
+.ms-value{font-weight:700;color:var(--txt);font-family:'JetBrains Mono',monospace;}
+.ms-total{font-size:1.1rem;color:var(--primary);}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;}
+.btn-modal-cancel{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px;font-size:.86rem;font-weight:600;color:var(--txt2);cursor:pointer;font-family:'Inter',sans-serif;}
+.btn-modal-confirm{flex:2;background:linear-gradient(135deg,var(--primary),var(--teal));border:none;border-radius:9px;padding:10px;font-size:.9rem;font-weight:700;color:#fff;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;}
+
+/* PASS HISTORY */
+.history-card{background:var(--white);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;}
+.hc-header{padding:16px 22px;border-bottom:1px solid var(--border);font-size:.9rem;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:8px;}
+.hc-header i{color:var(--primary);}
+.pass-table{width:100%;border-collapse:collapse;font-size:.82rem;}
+.pass-table th{padding:10px 16px;text-align:left;font-size:.71rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.08em;border-bottom:2px solid var(--border);background:var(--bg);}
+.pass-table td{padding:12px 16px;border-bottom:1px solid var(--border);color:var(--txt2);}
+.pass-table tr:last-child td{border-bottom:none;}
+.pass-table tr:hover td{background:var(--bg);}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:3px 10px;font-size:.7rem;font-weight:700;}
+.badge-active{background:var(--green-l);color:var(--green);border:1px solid #BBF7D0;}
+.badge-expired{background:var(--bg);color:var(--txt4);border:1px solid var(--border);}
+.badge-basic{background:#DBEAFE;color:#1D4ED8;}
+.badge-standard{background:var(--primary-l);color:var(--primary);}
+.badge-premium{background:var(--purple-l);color:var(--purple);}
+
+.no-history{padding:40px;text-align:center;color:var(--txt4);font-size:.84rem;}
+.no-history i{font-size:2.5rem;display:block;margin-bottom:10px;}
+
+.footer{background:var(--white);border-top:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;}
+.footer-copy{font-size:.76rem;color:var(--txt4);} .footer-copy strong{color:var(--primary);}
+
+@media(max-width:992px){.plan-grid{grid-template-columns:1fr 1fr;}.pass-middle{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){:root{--sb-w:0px;}.sidebar{display:none;}.navbar{left:0;}.content{padding:16px;}.plan-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- BUY PASS MODAL -->
+<div class="modal-overlay" id="buyModal">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h5><i class="bi bi-ticket-perforated-fill me-2"></i>Buy Monthly Pass</h5>
+      <button class="modal-close" onclick="closeModal()"><i class="bi bi-x"></i></button>
+    </div>
+    <form method="post" th:action="@{/user/monthly-pass/buy}" onsubmit="return validateForm()">
+      <div class="modal-body">
+        <input type="hidden" name="planType" id="modalPlan" value="BASIC"/>
+
+        <!-- Plan Summary -->
+        <div class="modal-summary" id="modalSummary">
+          <div class="ms-row"><span class="ms-label">Plan</span><span class="ms-value" id="msPlan">BASIC</span></div>
+          <div class="ms-row"><span class="ms-label">Duration</span><span class="ms-value" id="msDuration">30 Days</span></div>
+          <div class="ms-row"><span class="ms-label">Valid Till</span><span class="ms-value" id="msTill">—</span></div>
+          <div class="ms-row"><span class="ms-label" style="font-weight:700;color:var(--txt)">Amount</span><span class="ms-value ms-total" id="msAmount">₹999</span></div>
+        </div>
+
+        <label class="fl">Vehicle Number <span style="color:var(--rose)">*</span></label>
+        <input type="text" name="vehicleNumber" class="finput" placeholder="e.g. MH12AB1234"
+               th:value="${user.vehicleNumber}" required style="text-transform:uppercase"/>
+
+        <label class="fl">Pass Start Date <span style="color:var(--rose)">*</span></label>
+        <input type="date" name="startDate" class="finput" id="startDateInput" required/>
+
+        <label class="fl">Payment Method <span style="color:var(--rose)">*</span></label>
+        <select name="paymentMethod" class="finput-select" required>
+          <option value="">Select payment method</option>
+          <option value="UPI">UPI / QR Code</option>
+          <option value="CARD">Debit / Credit Card</option>
+          <option value="NETBANKING">Net Banking</option>
+          <option value="CASH">Cash at Counter</option>
+        </select>
+
+        <div style="background:var(--amber-l);border:1px solid #FDE68A;border-radius:9px;padding:10px 14px;font-size:.78rem;color:#92400E;">
+          <i class="bi bi-info-circle me-1"></i>
+          Pass activates on start date. Unlimited entries during validity period.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-modal-cancel" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-modal-confirm">
+          <i class="bi bi-shield-lock-fill"></i> Confirm Purchase
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem">🅿</div>
+    <div>
+      <div class="sb-brand">Park<span>Ease</span></div>
+      <div style="font-size:.6rem;color:var(--txt4)">Parking Management</div>
+    </div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Main Menu</div>
+    <a href="/user/dashboard"        class="sb-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a href="/user/book-parking"     class="sb-link"><i class="bi bi-p-circle-fill"></i> Book Parking</a>
+    <a href="/user/my-bookings"      class="sb-link"><i class="bi bi-card-list"></i> My Bookings</a>
+    <a href="/user/parking-location" class="sb-link"><i class="bi bi-geo-alt-fill"></i> Parking Map</a>
+    <a href="/user/monthly-pass"     class="sb-link active"><i class="bi bi-ticket-perforated-fill"></i> Monthly Pass</a>
+    <a href="/user/parking-exit"     class="sb-link"><i class="bi bi-door-open-fill"></i> Parking Exit</a>
+    <div class="sb-sec">Account</div>
+    <a href="/user/profile"  class="sb-link"><i class="bi bi-person-circle"></i> My Profile</a>
+    <a href="/user/contact"  class="sb-link"><i class="bi bi-headset"></i> Contact Us</a>
+    <a href="/logout"        class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+    <div>
+      <div class="sb-fn" th:text="${user.name}">Ajit Kumar</div>
+      <div class="sb-fr" th:text="${user.role}">USER</div>
+    </div>
+  </div>
+</aside>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div>
+    <div class="nb-title"><i class="bi bi-ticket-perforated-fill me-2" style="color:var(--primary)"></i>Monthly Pass</div>
+    <div class="nb-crumb"><a href="/user/dashboard" style="color:var(--txt4)">Home</a> › <span class="cur">Monthly Pass</span></div>
+  </div>
+  <div class="nb-right">
+    <div class="nb-chip">
+      <div class="nb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+      <span class="nb-name" th:text="${user.name}">Ajit Kumar</span>
+    </div>
+    <a href="/logout" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+</nav>
+
+<main class="main">
+<div class="content">
+
+  <!-- Alerts -->
+  <div class="alert alert-success" th:if="${success}" style="display:flex;">
+    <i class="bi bi-check-circle-fill"></i><span th:text="${success}">Success</span>
+  </div>
+  <div class="alert alert-error" th:if="${error}" style="display:flex;">
+    <i class="bi bi-exclamation-circle-fill"></i><span th:text="${error}">Error</span>
+  </div>
+
+  <div class="ph">
+    <h2><i class="bi bi-ticket-perforated-fill me-2" style="color:var(--primary)"></i>Monthly Parking Pass</h2>
+    <div class="sub">Get unlimited parking access with a monthly subscription</div>
+  </div>
+
+  <!-- ══ ACTIVE PASS CARD ══ -->
+  <div class="active-pass-card" th:if="${activePass != null}">
+    <div class="pass-top">
+      <div class="pass-logo">
+        <div class="pass-logo-gem">🅿</div>
+        <div>
+          <div class="pass-logo-name">ParkEase Pass</div>
+          <div class="pass-logo-sub">Monthly Parking Subscription</div>
+        </div>
+      </div>
+      <div class="pass-type-badge" th:text="${activePass.planType}">STANDARD</div>
+    </div>
+
+    <div class="pass-middle">
+      <div class="pass-stat">
+        <div class="ps-label">Holder</div>
+        <div class="ps-value" th:text="${user.name}">Ajit Kumar</div>
+        <div class="ps-sub" th:text="${activePass.vehicleNumber}">MH12AB1234</div>
+      </div>
+      <div class="pass-stat">
+        <div class="ps-label">Valid From</div>
+        <div class="ps-value" th:text="${activePass.startDate}">2026-05-01</div>
+        <div class="ps-sub">Start Date</div>
+      </div>
+      <div class="pass-stat">
+        <div class="ps-label">Valid Until</div>
+        <div class="ps-value" th:text="${activePass.endDate}">2026-05-31</div>
+        <div class="ps-sub">End Date</div>
+      </div>
+      <div class="pass-stat">
+        <div class="ps-label">Days Left</div>
+        <div class="ps-value" th:text="${activePass.daysRemaining}">29</div>
+        <div class="ps-sub">Remaining</div>
+      </div>
+    </div>
+
+    <div class="pass-code-row">
+      <div>
+        <div class="pass-code-label">Pass Code</div>
+        <div class="pass-code-value" th:text="${activePass.passCode}">PE-1-1234</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="pass-code-label">Amount Paid</div>
+        <div style="font-size:1rem;font-weight:800;color:#4ADE80;font-family:'JetBrains Mono',monospace;" th:text="'₹' + ${activePass.amount}">₹1799</div>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="pass-progress-wrap">
+      <div class="pass-progress-label">
+        <span>Pass Usage</span>
+        <span th:text="${activePass.daysRemaining} + ' days remaining'">29 days remaining</span>
+      </div>
+      <div class="pass-progress-bar">
+        <div class="pass-progress-fill"
+             th:style="'width:' + ${100 - (activePass.daysRemaining * 100 / 30)} + '%'"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ NO ACTIVE PASS BANNER ══ -->
+  <div class="no-pass-banner" th:unless="${activePass != null}">
+    <div class="no-pass-icon">🎫</div>
+    <div class="no-pass-text">
+      <h4>No Active Monthly Pass</h4>
+      <p>Subscribe to a monthly plan below for unlimited parking access and save up to 60% compared to daily rates.</p>
+    </div>
+  </div>
+
+  <!-- ══ PLAN CARDS ══ -->
+  <div style="font-size:.88rem;font-weight:700;color:var(--txt);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+    <i class="bi bi-grid-3x3-gap-fill" style="color:var(--primary)"></i>
+    Choose Your Plan
+  </div>
+
+  <div class="plan-grid">
+
+    <!-- BASIC -->
+    <div class="plan-card">
+      <div class="plan-top">
+        <div class="plan-icon basic">🚗</div>
+        <div class="plan-name">Basic</div>
+        <div class="plan-price">₹999</div>
+        <div class="plan-duration">30 Days · Monthly</div>
+      </div>
+      <div class="plan-divider"></div>
+      <div class="plan-features">
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> Unlimited entries</div>
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> 1 Vehicle covered</div>
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> 24/7 parking access</div>
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> Digital pass</div>
+        <div class="plan-feat"><i class="bi bi-x-circle no"></i> Priority slot</div>
+        <div class="plan-feat"><i class="bi bi-x-circle no"></i> EV charging</div>
+      </div>
+      <button class="plan-select-btn basic-btn" onclick="openModal('BASIC','30 Days','₹999',999)"
+              th:disabled="${activePass != null}">
+        <i class="bi bi-cart-plus me-1"></i> Select Basic
+      </button>
+    </div>
+
+    <!-- STANDARD (popular) -->
+    <div class="plan-card popular">
+      <div class="popular-tag">⭐ MOST POPULAR</div>
+      <div class="plan-top" style="padding-top:32px;">
+        <div class="plan-icon standard">🅿️</div>
+        <div class="plan-name">Standard</div>
+        <div class="plan-price" style="color:var(--primary);">₹1,799</div>
+        <div class="plan-duration">60 Days · Best Value</div>
+      </div>
+      <div class="plan-divider"></div>
+      <div class="plan-features">
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> Unlimited entries</div>
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> 1 Vehicle covered</div>
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> 24/7 parking access</div>
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> Digital pass</div>
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> Priority slot booking</div>
+        <div class="plan-feat"><i class="bi bi-x-circle no"></i> EV charging</div>
+      </div>
+      <button class="plan-select-btn standard-btn" onclick="openModal('STANDARD','60 Days','₹1,799',1799)"
+              th:disabled="${activePass != null}">
+        <i class="bi bi-lightning-charge-fill me-1"></i> Select Standard
+      </button>
+    </div>
+
+    <!-- PREMIUM -->
+    <div class="plan-card">
+      <div class="plan-top">
+        <div class="plan-icon premium">👑</div>
+        <div class="plan-name">Premium</div>
+        <div class="plan-price" style="color:var(--purple)">₹2,499</div>
+        <div class="plan-duration">90 Days · Best Savings</div>
+      </div>
+      <div class="plan-divider"></div>
+      <div class="plan-features">
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> Unlimited entries</div>
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> 2 Vehicles covered</div>
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> 24/7 parking access</div>
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> Digital pass</div>
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> Priority slot booking</div>
+        <div class="plan-feat"><i class="bi bi-check-circle-fill"></i> EV charging included</div>
+      </div>
+      <button class="plan-select-btn premium-btn" onclick="openModal('PREMIUM','90 Days','₹2,499',2499)"
+              th:disabled="${activePass != null}">
+        <i class="bi bi-crown-fill me-1"></i> Select Premium
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ══ PASS HISTORY ══ -->
+  <div class="history-card">
+    <div class="hc-header">
+      <i class="bi bi-clock-history"></i> Pass History
+    </div>
+    <div th:if="${myPasses.empty}" class="no-history">
+      <i class="bi bi-ticket-perforated"></i>
+      No passes purchased yet
+    </div>
+    <div th:unless="${myPasses.empty}" style="overflow-x:auto;">
+      <table class="pass-table">
+        <thead>
+          <tr>
+            <th>Pass Code</th>
+            <th>Plan</th>
+            <th>Vehicle</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="pass : ${myPasses}">
+            <td><strong th:text="${pass.passCode}" style="font-family:'JetBrains Mono',monospace;">PE-1-1234</strong></td>
+            <td>
+              <span th:class="${'badge badge-' + #strings.toLowerCase(pass.planType)}"
+                    th:text="${pass.planType}">STANDARD</span>
+            </td>
+            <td th:text="${pass.vehicleNumber}">MH12AB1234</td>
+            <td th:text="${pass.startDate}">2026-05-01</td>
+            <td th:text="${pass.endDate}">2026-06-30</td>
+            <td th:text="'₹' + ${pass.amount}" style="font-weight:700;color:var(--primary)">₹1799</td>
+            <td>
+              <span th:class="${pass.status == 'ACTIVE'} ? 'badge badge-active' : 'badge badge-expired'"
+                    th:text="${pass.status}">ACTIVE</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+<footer class="footer">
+  <div class="footer-copy">&copy; 2026 <strong>ParkEase</strong> · Designed by <strong>Ajit</strong></div>
+</footer>
+</main>
+
+<script>
+const PLANS = {
+  BASIC:    { duration: '30 Days',  amount: '₹999',   days: 30 },
+  STANDARD: { duration: '60 Days',  amount: '₹1,799', days: 60 },
+  PREMIUM:  { duration: '90 Days',  amount: '₹2,499', days: 90 }
+};
+
+function openModal(plan, duration, amount, amtNum) {
+  document.getElementById('modalPlan').value = plan;
+  document.getElementById('msPlan').textContent = plan;
+  document.getElementById('msDuration').textContent = duration;
+  document.getElementById('msAmount').textContent = amount;
+  // Set min date = today
+  const today = new Date().toISOString().split('T')[0];
+  const di = document.getElementById('startDateInput');
+  di.min = today;
+  di.value = today;
+  // Compute end date
+  const end = new Date();
+  end.setDate(end.getDate() + PLANS[plan].days - 1);
+  document.getElementById('msTill').textContent = end.toISOString().split('T')[0];
+  // Update on date change
+  di.onchange = function() {
+    const s = new Date(this.value);
+    s.setDate(s.getDate() + PLANS[plan].days - 1);
+    document.getElementById('msTill').textContent = s.toISOString().split('T')[0];
+  };
+  document.getElementById('buyModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('buyModal').classList.remove('show');
+}
+
+function validateForm() {
+  const vn = document.querySelector('[name="vehicleNumber"]').value.trim();
+  const sd = document.getElementById('startDateInput').value;
+  const pm = document.querySelector('[name="paymentMethod"]').value;
+  if (!vn) { alert('Please enter vehicle number.'); return false; }
+  if (!sd)  { alert('Please select start date.'); return false; }
+  if (!pm)  { alert('Please select payment method.'); return false; }
+  return true;
+}
+
+document.getElementById('buyModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>

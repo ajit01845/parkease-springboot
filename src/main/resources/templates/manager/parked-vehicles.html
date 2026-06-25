@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ParkEase Manager – Parked Vehicles</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+:root{--t:#0D9488;--td:#0F766E;--tl:#CCFBF1;--tm:#99F6E4;--p:#4F46E5;--pl:#EEF2FF;--rose:#E11D48;--rose-l:#FFF1F2;--amber:#D97706;--amber-l:#FFFBEB;--green:#16A34A;--green-l:#F0FDF4;--bg:#F0FDFA;--white:#fff;--border:#E2E8F0;--txt:#0F172A;--txt2:#334155;--txt3:#64748B;--txt4:#94A3B8;--dark:#0C1A18;--sb-w:255px;--nb-h:64px;--shadow:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 16px rgba(0,0,0,.1);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+a{text-decoration:none;color:inherit;}
+.sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--dark);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-gem{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--t),var(--td));display:flex;align-items:center;justify-content:center;font-size:1rem;color:#fff;flex-shrink:0;}
+.sb-brand{font-size:1rem;font-weight:800;color:#fff;} .sb-brand span{color:var(--tm);}
+.sb-tag{font-size:.57rem;background:rgba(13,148,136,.3);color:var(--tm);border-radius:6px;padding:2px 7px;font-weight:700;margin-top:2px;}
+.sb-body{padding:14px 10px;flex:1;}
+.sb-sec{font-size:.58rem;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.14em;padding:0 12px;margin:16px 0 5px;}
+.sb-sec:first-child{margin-top:0;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:rgba(255,255,255,.55);font-size:.83rem;font-weight:500;transition:all .18s;margin-bottom:2px;}
+.sb-link i{font-size:.9rem;width:18px;text-align:center;}
+.sb-link:hover{background:rgba(255,255,255,.08);color:#fff;}
+.sb-link.active{background:rgba(13,148,136,.35);color:#fff;font-weight:700;}
+.sb-link.active i{color:var(--tm);}
+.sb-link.danger:hover{background:rgba(225,29,72,.2);color:#FB7185;}
+.sb-badge{margin-left:auto;background:rgba(225,29,72,.4);color:#FCA5A5;font-size:.57rem;font-weight:700;padding:2px 7px;border-radius:20px;}
+.sb-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--t),var(--td));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;flex-shrink:0;}
+.sb-fn{font-size:.8rem;font-weight:600;color:#fff;} .sb-fr{font-size:.6rem;color:rgba(255,255,255,.4);}
+.navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;z-index:100;box-shadow:var(--shadow);}
+.nb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nb-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;}
+.nb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--t),var(--td));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;}
+.nb-name{font-size:.82rem;font-weight:600;} .nb-role{font-size:.6rem;background:var(--tl);color:var(--td);border-radius:20px;padding:2px 8px;font-weight:700;}
+.btn-logout{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;color:var(--rose);}
+.main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+.content{padding:28px;flex:1;}
+.ph{margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;}
+.ph h2{font-size:1.3rem;font-weight:800;letter-spacing:-.03em;} .ph .sub{font-size:.76rem;color:var(--txt4);margin-top:3px;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px;}
+.stat{background:var(--white);border:1px solid var(--border);border-radius:13px;padding:18px 20px;box-shadow:var(--shadow);border-top:3px solid;text-align:center;}
+.stat-num{font-size:1.9rem;font-weight:800;font-family:'JetBrains Mono',monospace;margin-bottom:4px;}
+.stat-lbl{font-size:.74rem;color:var(--txt3);}
+.card{background:var(--white);border:1px solid var(--border);border-radius:13px;box-shadow:var(--shadow-md);overflow:hidden;}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);}
+.card-title{font-size:.9rem;font-weight:700;} .card-sub{font-size:.71rem;color:var(--txt4);margin-top:2px;}
+.vehicle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;padding:20px;}
+.vehicle-card{border:1.5px solid var(--border);border-radius:12px;padding:16px;background:var(--bg);transition:all .18s;}
+.vehicle-card:hover{border-color:var(--tm);background:var(--tl);box-shadow:var(--shadow-md);}
+.vc-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.vc-plate{background:var(--dark);color:#fff;border-radius:8px;padding:6px 12px;font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:700;letter-spacing:.08em;}
+.vc-slot{background:var(--pl);color:var(--p);border-radius:8px;padding:4px 10px;font-size:.75rem;font-weight:700;}
+.vc-row{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:5px;}
+.vc-row .lbl{color:var(--txt4);} .vc-row .val{font-weight:600;}
+.btn-exit-sm{display:inline-flex;align-items:center;gap:5px;background:var(--rose-l);color:var(--rose);border:1px solid #FECACA;border-radius:8px;padding:6px 12px;font-size:.76rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;margin-top:10px;width:100%;justify-content:center;transition:all .18s;}
+.btn-exit-sm:hover{background:var(--rose);color:#fff;}
+.footer{background:var(--white);border-top:1px solid var(--border);padding:12px 28px;display:flex;align-items:center;justify-content:space-between;margin-left:var(--sb-w);}
+.footer-copy{font-size:.74rem;color:var(--txt4);} .footer-copy strong{color:var(--t);}
+@media(max-width:768px){:root{--sb-w:0px;}.sidebar{display:none;}.navbar{left:0;}.footer{margin-left:0;}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem">🛡</div>
+    <div><div class="sb-brand">Park<span>Ease</span></div><div class="sb-tag">MANAGER PANEL</div></div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Main</div>
+    <a th:href="@{/manager/dashboard}"      class="sb-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a th:href="@{/manager/verify-user}"    class="sb-link"><i class="bi bi-person-check-fill"></i> Verify User</a>
+    <a th:href="@{/manager/entry}"          class="sb-link"><i class="bi bi-box-arrow-in-right"></i> Entry Gate</a>
+    <a th:href="@{/manager/exit}"           class="sb-link"><i class="bi bi-box-arrow-right"></i> Exit Gate</a>
+    <div class="sb-sec">Monitoring</div>
+    <a th:href="@{/manager/vehicles}"       class="sb-link active"><i class="bi bi-car-front-fill"></i> Parked Vehicles</a>
+    <a th:href="@{/manager/camera}"         class="sb-link"><i class="bi bi-camera-video-fill"></i> Live Camera</a>
+    <a th:href="@{/manager/accident-alert}" class="sb-link"><i class="bi bi-exclamation-triangle-fill"></i> Accident Alert <span class="sb-badge">!</span></a>
+    <div class="sb-sec">Account</div>
+    <a th:href="@{/manager/activity-log}"   class="sb-link"><i class="bi bi-clock-history"></i> Activity Log</a>
+    <a th:href="@{/manager/profile}"        class="sb-link"><i class="bi bi-person-gear"></i> My Profile</a>
+    <div class="sb-sec">System</div>
+    <a th:href="@{/manager/logout}"         class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-av" th:text="${manager.initial}">M</div>
+    <div><div class="sb-fn" th:text="${manager.name}">Manager</div><div class="sb-fr" th:text="${manager.shift != null ? manager.shift+' Shift':'Manager'}">Morning</div></div>
+  </div>
+</aside>
+
+<nav class="navbar">
+  <div>
+    <div style="font-size:.9rem;font-weight:700;"><i class="bi bi-car-front-fill" style="color:var(--t)"></i> Parked Vehicles</div>
+    <div style="font-size:.72rem;color:var(--txt4);">Manager › <span style="color:var(--t);font-weight:600">Parked Vehicles</span></div>
+  </div>
+  <div class="nb-right">
+    <div class="nb-chip">
+      <div class="nb-av" th:text="${manager.initial}">M</div>
+      <span class="nb-name" th:text="${manager.name}">Manager</span>
+      <span class="nb-role">MANAGER</span>
+    </div>
+    <a th:href="@{/manager/logout}" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+</nav>
+
+<main class="main">
+<div class="content">
+
+  <div class="ph">
+    <div>
+      <h2><i class="bi bi-car-front-fill" style="color:var(--t)"></i> Parked Vehicles</h2>
+      <div class="sub">Real-time view of all active vehicles in the parking</div>
+    </div>
+    <a th:href="@{/manager/vehicles}" style="display:inline-flex;align-items:center;gap:6px;background:var(--tl);color:var(--td);border:1px solid var(--tm);border-radius:9px;padding:8px 16px;font-size:.8rem;font-weight:700;">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </a>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="stats-row">
+    <div class="stat" style="border-top-color:var(--green)">
+      <div class="stat-num" style="color:var(--green)" th:text="${totalParked}">0</div>
+      <div class="stat-lbl">● Currently Parked</div>
+    </div>
+    <div class="stat" style="border-top-color:var(--t)">
+      <div class="stat-num" style="color:var(--t)" th:text="${freeSlots}">0</div>
+      <div class="stat-lbl">Free Slots</div>
+    </div>
+    <div class="stat" style="border-top-color:var(--p)">
+      <div class="stat-num" style="color:var(--p)" th:text="${totalSlots}">0</div>
+      <div class="stat-lbl">Total Capacity</div>
+    </div>
+  </div>
+
+  <!-- VEHICLES GRID -->
+  <div class="card">
+    <div class="card-hdr">
+      <div><div class="card-title">🚗 Active Vehicles</div><div class="card-sub" th:text="${totalParked} + ' vehicles currently inside'">0 vehicles</div></div>
+    </div>
+
+    <div th:if="${parkedVehicles == null or #lists.isEmpty(parkedVehicles)}"
+         style="text-align:center;padding:50px;color:var(--txt4);">
+      <i class="bi bi-car-front" style="font-size:2.5rem;display:block;margin-bottom:10px;"></i>
+      <div style="font-size:.9rem;font-weight:600;margin-bottom:4px;">No vehicles currently parked</div>
+      <div style="font-size:.78rem;">Parking lot is empty</div>
+    </div>
+
+    <div class="vehicle-grid" th:unless="${parkedVehicles == null or #lists.isEmpty(parkedVehicles)}">
+      <div class="vehicle-card" th:each="b : ${parkedVehicles}">
+        <div class="vc-top">
+          <div class="vc-plate" th:text="${b.vehicleNumber != null ? b.vehicleNumber : 'N/A'}">MH12AB1234</div>
+          <div class="vc-slot" th:text="${b.slotNumber}">A1</div>
+        </div>
+        <div class="vc-row"><span class="lbl">User</span><span class="val" th:text="${b.user != null ? b.user.name : '—'}">User</span></div>
+        <div class="vc-row"><span class="lbl">Date</span><span class="val" th:text="${b.bookingDate}">2026-06-21</span></div>
+        <div class="vc-row">
+          <span class="lbl">Booked Time</span>
+          <span class="val">
+            <span th:text="${b.startTime != null ? #temporals.format(b.startTime,'hh:mm a') : '—'}">10:00 AM</span>
+            –
+            <span th:text="${b.endTime != null ? #temporals.format(b.endTime,'hh:mm a') : '—'}">12:00 PM</span>
+          </span>
+        </div>
+        <div class="vc-row">
+          <span class="lbl">Booking #</span>
+          <span class="val" style="font-family:'JetBrains Mono',monospace;" th:text="'#PK-'+${b.id}">#PK-1</span>
+        </div>
+        <form th:action="@{/manager/exit/{id}(id=${b.id})}" method="post"
+              th:attr="onsubmit='return confirm(\'Record exit for ' + ${b.vehicleNumber} + '?\')'" >
+          <button class="btn-exit-sm" type="submit"><i class="bi bi-box-arrow-right"></i> Record Exit</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</div>
+<footer class="footer">
+  <div class="footer-copy">&copy; 2026 <strong>ParkEase</strong> · Manager Panel</div>
+</footer>
+</main>
+</body>
+</html>

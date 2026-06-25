@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ParkEase – Contact Us</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+:root{--primary:#4F46E5;--primary-l:#EEF2FF;--primary-m:#C7D2FE;--primary-d:#3730A3;--teal:#0D9488;--teal-l:#CCFBF1;--orange:#EA580C;--orange-l:#FFF7ED;--rose:#E11D48;--rose-l:#FFF1F2;--amber:#D97706;--amber-l:#FFFBEB;--green:#16A34A;--green-l:#F0FDF4;--bg:#F8FAFC;--white:#FFFFFF;--border:#E2E8F0;--txt:#0F172A;--txt2:#334155;--txt3:#64748B;--txt4:#94A3B8;--sb-w:250px;--nb-h:64px;--r:12px;--shadow:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 16px rgba(0,0,0,.1);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px;}
+
+.sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.sb-gem{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;flex-shrink:0;}
+.sb-brand{font-size:1.05rem;font-weight:800;color:var(--txt);} .sb-brand span{color:var(--primary);}
+.sb-body{padding:16px 10px;flex:1;}
+.sb-sec{font-size:.6rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.12em;padding:0 10px;margin:18px 0 6px;}
+.sb-sec:first-child{margin-top:0;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--txt3);font-size:.84rem;font-weight:500;transition:all .18s;margin-bottom:2px;}
+.sb-link i{font-size:.95rem;width:18px;text-align:center;}
+.sb-link:hover{background:var(--bg);color:var(--txt);}
+.sb-link.active{background:var(--primary-l);color:var(--primary);font-weight:600;}
+.sb-link.danger:hover{background:var(--rose-l);color:var(--rose);}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;}
+.sb-fn{font-size:.8rem;font-weight:600;color:var(--txt);} .sb-fr{font-size:.62rem;color:var(--txt4);}
+
+.navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px;z-index:100;box-shadow:var(--shadow);}
+.nb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nb-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;}
+.nb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;}
+.nb-name{font-size:.82rem;font-weight:600;color:var(--txt);}
+.nb-role{font-size:.62rem;background:var(--primary-l);color:var(--primary);border-radius:20px;padding:2px 8px;font-weight:700;}
+.btn-logout{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;color:var(--rose);cursor:pointer;}
+.btn-logout:hover{background:var(--rose-l);border-color:var(--rose);}
+
+.main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+.content{padding:28px;flex:1;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-d) 45%,var(--teal) 100%);border-radius:18px;padding:36px 40px;margin-bottom:28px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;}
+.hero::before{content:'';position:absolute;top:-70px;right:-70px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.07);}
+.hero-l{position:relative;z-index:1;}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:4px 14px;font-size:.72rem;font-weight:700;color:#fff;letter-spacing:.05em;margin-bottom:14px;}
+.hero-title{font-size:1.7rem;font-weight:800;color:#fff;margin-bottom:8px;letter-spacing:-.03em;}
+.hero-sub{font-size:.84rem;color:rgba(255,255,255,.72);max-width:380px;line-height:1.6;margin-bottom:18px;}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.hero-chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:6px 12px;font-size:.77rem;color:#fff;}
+.hero-r{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.hero-stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:16px 18px;text-align:center;}
+.hs-n{font-size:1.3rem;font-weight:800;color:#fff;font-family:'JetBrains Mono',monospace;line-height:1;}
+.hs-l{font-size:.64rem;color:rgba(255,255,255,.65);margin-top:4px;}
+
+/* QUICK CONTACT CARDS */
+.quick-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;}
+.qc{background:var(--white);border:1.5px solid var(--border);border-radius:14px;padding:24px 20px;text-align:center;box-shadow:var(--shadow);transition:all .22s;cursor:pointer;position:relative;overflow:hidden;}
+.qc::before{content:'';position:absolute;inset:0;opacity:0;transition:.2s;border-radius:inherit;}
+.qc:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);}
+.qc.indigo:hover{border-color:var(--primary);} .qc.indigo::before{background:var(--primary-l);}
+.qc.teal-c:hover{border-color:var(--teal);} .qc.teal-c::before{background:var(--teal-l);}
+.qc.green-c:hover{border-color:var(--green);} .qc.green-c::before{background:var(--green-l);}
+.qc:hover::before{opacity:.5;}
+.qc-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto 14px;position:relative;z-index:1;}
+.qc-title{font-size:.9rem;font-weight:700;color:var(--txt);margin-bottom:5px;position:relative;z-index:1;}
+.qc-val{font-size:.92rem;font-weight:700;margin-bottom:4px;position:relative;z-index:1;}
+.qc-desc{font-size:.72rem;color:var(--txt4);position:relative;z-index:1;}
+.qc-avail{display:inline-flex;align-items:center;gap:4px;font-size:.67rem;font-weight:700;margin-top:9px;padding:3px 10px;border-radius:20px;position:relative;z-index:1;}
+
+/* MAIN GRID */
+.main-grid{display:grid;grid-template-columns:3fr 2fr;gap:22px;margin-bottom:28px;}
+
+/* CONTACT FORM */
+.form-card{background:var(--white);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-md);overflow:hidden;}
+.form-card-hdr{background:linear-gradient(90deg,var(--primary-l),var(--teal-l));padding:18px 24px;border-bottom:1px solid var(--border);}
+.fch-title{font-size:.95rem;font-weight:700;color:var(--txt);}
+.fch-sub{font-size:.73rem;color:var(--txt3);margin-top:2px;}
+.form-body{padding:26px;}
+.form-group{margin-bottom:18px;}
+.form-label{display:block;font-size:.77rem;font-weight:700;color:var(--txt2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em;}
+.form-ctrl{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;font-size:.875rem;font-family:'Inter',sans-serif;color:var(--txt);background:var(--bg);outline:none;transition:all .18s;}
+.form-ctrl:focus{border-color:var(--primary);background:var(--white);box-shadow:0 0 0 3px rgba(79,70,229,.08);}
+textarea.form-ctrl{resize:vertical;min-height:120px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.category-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.cat-pill{padding:6px 14px;border-radius:20px;font-size:.75rem;font-weight:600;border:1.5px solid var(--border);cursor:pointer;transition:all .18s;color:var(--txt3);}
+.cat-pill:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-l);}
+.cat-pill.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.char-counter{font-size:.68rem;color:var(--txt4);text-align:right;margin-top:4px;}
+.btn-submit{width:100%;background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border:none;border-radius:11px;padding:14px;font-size:.92rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(79,70,229,.3);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-submit:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(79,70,229,.4);}
+
+/* SIDE PANELS */
+.side-panels{display:flex;flex-direction:column;gap:18px;}
+.side-card{background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);}
+.sc-hdr{padding:14px 18px;border-bottom:1px solid var(--border);font-size:.87rem;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:7px;}
+.sc-body{padding:16px 18px;}
+.wh-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--border);font-size:.81rem;}
+.wh-row:last-child{border-bottom:none;}
+.wh-day{color:var(--txt2);font-weight:500;}
+.wh-badge{font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:20px;}
+.wh-badge.open{background:var(--green-l);color:var(--green);}
+.wh-badge.busy{background:var(--amber-l);color:var(--amber);}
+
+/* FAQ */
+.faq-item{border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden;}
+.faq-q{padding:12px 14px;font-size:.83rem;font-weight:600;color:var(--txt);cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:.18s;}
+.faq-q:hover{background:var(--bg);}
+.faq-q i{font-size:.75rem;color:var(--txt4);transition:.3s;}
+.faq-a{display:none;padding:0 14px 12px;font-size:.79rem;color:var(--txt3);line-height:1.6;}
+.faq-item.open .faq-a{display:block;}
+.faq-item.open .faq-q{color:var(--primary);background:var(--primary-l);}
+.faq-item.open .faq-q i{transform:rotate(180deg);color:var(--primary);}
+
+.alert-banner{display:flex;align-items:center;gap:12px;background:var(--green-l);border:1px solid #BBF7D0;border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:.81rem;color:var(--green);font-weight:600;}
+.alert-banner.error{background:var(--rose-l);border-color:#FECACA;color:var(--rose);}
+.footer{background:var(--white);border-top:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;}
+.footer-copy{font-size:.76rem;color:var(--txt4);} .footer-copy strong{color:var(--primary);}
+.footer-v{font-family:'JetBrains Mono',monospace;font-size:.64rem;color:var(--txt4);background:var(--bg);border:1px solid var(--border);padding:3px 9px;border-radius:6px;}
+
+@media(max-width:1100px){.main-grid{grid-template-columns:1fr;}.quick-cards{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){:root{--sb-w:0px;}.sidebar{display:none;}.navbar{left:0;padding-left:16px;}.content{padding:16px;}.quick-cards{grid-template-columns:1fr;}.form-row{grid-template-columns:1fr;}.hero-r{display:none;}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem">🅿</div>
+    <div><div class="sb-brand">Park<span>Ease</span></div><div style="font-size:.6rem;color:var(--txt4)">Parking Management</div></div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Main Menu</div>
+    <a th:href="@{/user/dashboard}"        class="sb-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a th:href="@{/user/book-parking}"     class="sb-link"><i class="bi bi-p-circle-fill"></i> Book Parking</a>
+    <a th:href="@{/user/my-bookings}"      class="sb-link"><i class="bi bi-card-list"></i> My Bookings</a>
+    <a th:href="@{/user/parking-location}" class="sb-link"><i class="bi bi-geo-alt-fill"></i> Parking Map</a>
+    <a th:href="@{/user/monthly-pass}"     class="sb-link"><i class="bi bi-ticket-perforated-fill"></i> Monthly Pass</a>
+    <a th:href="@{/user/parking-exit}"     class="sb-link"><i class="bi bi-door-open-fill"></i> Parking Exit</a>
+    <div class="sb-sec">Account</div>
+    <a th:href="@{/user/profile}"          class="sb-link"><i class="bi bi-person-circle"></i> My Profile</a>
+    <a th:href="@{/user/contact}"          class="sb-link active"><i class="bi bi-headset"></i> Contact Us</a>
+    <a th:href="@{/logout}"               class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+    <div><div class="sb-fn" th:text="${user.name}">Ajit Kumar</div><div class="sb-fr" th:text="${user.role}">USER</div></div>
+  </div>
+</aside>
+
+<nav class="navbar">
+  <div>
+    <div style="font-size:.9rem;font-weight:700;"><i class="bi bi-headset me-2" style="color:var(--primary)"></i>Contact Us</div>
+    <div style="font-size:.73rem;color:var(--txt4);">
+      <a th:href="@{/user/dashboard}" style="color:var(--txt4)">Home</a> › <span style="color:var(--primary);font-weight:600">Contact Us</span>
+    </div>
+  </div>
+  <div class="nb-right">
+    <div class="nb-chip">
+      <div class="nb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+      <span class="nb-name" th:text="${user.name}">Ajit Kumar</span>
+      <span class="nb-role" th:text="${user.role}">USER</span>
+    </div>
+    <a th:href="@{/logout}" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+</nav>
+
+<main class="main">
+<div class="content">
+
+  <!-- ALERTS -->
+  <div class="alert-banner" th:if="${msgSuccess}">
+    <i class="bi bi-check-circle-fill"></i> <span th:text="${msgSuccess}">Message sent!</span>
+  </div>
+  <div class="alert-banner error" th:if="${msgError}">
+    <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${msgError}">Something went wrong.</span>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-l">
+      <div class="hero-tag"><i class="bi bi-headset"></i> 24/7 SUPPORT CENTER</div>
+      <div class="hero-title">How Can We Help You? 👋</div>
+      <div class="hero-sub">Our support team is ready to assist with bookings, payments, technical issues, or any feedback you have.</div>
+      <div class="hero-chips">
+        <div class="hero-chip"><i class="bi bi-lightning-charge-fill"></i> Avg. Response: 2 hrs</div>
+        <div class="hero-chip"><i class="bi bi-star-fill"></i> 98% Satisfaction</div>
+        <div class="hero-chip"><i class="bi bi-shield-check-fill"></i> Secure & Private</div>
+      </div>
+    </div>
+    <div class="hero-r">
+      <div class="hero-stat"><div class="hs-n">24/7</div><div class="hs-l">Available</div></div>
+      <div class="hero-stat"><div class="hs-n">&lt;2h</div><div class="hs-l">Response Time</div></div>
+      <div class="hero-stat"><div class="hs-n">98%</div><div class="hs-l">Resolved</div></div>
+      <div class="hero-stat"><div class="hs-n">500+</div><div class="hs-l">Users Helped</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ QUICK CONTACT CARDS — REAL INFO ═══ -->
+  <div class="quick-cards">
+
+    <!-- CALL -->
+    <div class="qc indigo" onclick="window.open('tel:+919359845632')">
+      <div class="qc-icon" style="background:var(--primary-l);color:var(--primary)">
+        <i class="bi bi-telephone-fill"></i>
+      </div>
+      <div class="qc-title">📞 Call Us</div>
+      <div class="qc-val" style="color:var(--primary)">+91 93598 45632</div>
+      <div class="qc-desc">Mon–Sat, 9AM–9PM</div>
+      <div class="qc-avail" style="background:var(--green-l);color:var(--green);">
+        <span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;animation:pulse .1s infinite"></span>
+        Available Now
+      </div>
+    </div>
+
+    <!-- EMAIL -->
+    <div class="qc teal-c" onclick="window.open('mailto:parkeasemycar@gmail.com')">
+      <div class="qc-icon" style="background:var(--teal-l);color:var(--teal)">
+        <i class="bi bi-envelope-fill"></i>
+      </div>
+      <div class="qc-title">📧 Email Support</div>
+      <div class="qc-val" style="color:var(--teal);font-size:.8rem;">parkeasemycar@gmail.com</div>
+      <div class="qc-desc">Reply within 2 hours</div>
+      <div class="qc-avail" style="background:var(--teal-l);color:var(--teal);">
+        <i class="bi bi-clock-fill"></i> 24/7
+      </div>
+    </div>
+
+    <!-- WHATSAPP -->
+    <div class="qc green-c" onclick="window.open('https://wa.me/919359845632?text=Hello+ParkEase+Support')">
+      <div class="qc-icon" style="background:var(--green-l);color:var(--green)">
+        <i class="bi bi-whatsapp"></i>
+      </div>
+      <div class="qc-title">💬 WhatsApp Chat</div>
+      <div class="qc-val" style="color:var(--green)">+91 93598 45632</div>
+      <div class="qc-desc">Instant messaging</div>
+      <div class="qc-avail" style="background:var(--green-l);color:var(--green);">
+        <span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block"></span>
+        Chat Now
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- CONTACT FORM -->
+    <div class="form-card">
+      <div class="form-card-hdr">
+        <div class="fch-title"><i class="bi bi-send-fill me-2" style="color:var(--primary)"></i>Send Us a Message</div>
+        <div class="fch-sub">Fill in the form and we'll reply to you within 2 hours on working days</div>
+      </div>
+      <div class="form-body">
+        <form method="post" th:action="@{/user/contact}">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Your Name</label>
+              <input type="text" name="name" class="form-ctrl" th:value="${user.name}" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" name="email" class="form-ctrl" th:value="${user.email}" required/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input type="tel" name="phone" class="form-ctrl" th:value="${user.mobile}" placeholder="+91 93598 45632"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Booking ID (if applicable)</label>
+              <input type="text" name="bookingId" class="form-ctrl" placeholder="e.g. #1024" style="font-family:'JetBrains Mono',monospace;"/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <div class="category-pills">
+              <input type="hidden" name="category" id="categoryInput" value="Booking Issue"/>
+              <div class="cat-pill active" onclick="selectCat(this,'Booking Issue')">🗓 Booking Issue</div>
+              <div class="cat-pill" onclick="selectCat(this,'Payment')">💳 Payment</div>
+              <div class="cat-pill" onclick="selectCat(this,'Slot Problem')">🅿 Slot Problem</div>
+              <div class="cat-pill" onclick="selectCat(this,'Monthly Pass')">🎫 Monthly Pass</div>
+              <div class="cat-pill" onclick="selectCat(this,'Account')">👤 Account</div>
+              <div class="cat-pill" onclick="selectCat(this,'Feedback')">⭐ Feedback</div>
+              <div class="cat-pill" onclick="selectCat(this,'Other')">💬 Other</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <input type="text" name="subject" class="form-ctrl" placeholder="Brief summary of your issue" required/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea name="message" class="form-ctrl" id="msgArea" rows="5"
+                      placeholder="Please describe your issue in detail. Include booking IDs, dates, or any relevant information..."
+                      oninput="updateCounter()" maxlength="1000" required></textarea>
+            <div class="char-counter"><span id="charCount">0</span> / 1000 characters</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select name="priority" class="form-ctrl">
+              <option value="normal">Normal — Response within 2 hours</option>
+              <option value="high">High — Response within 30 minutes</option>
+              <option value="urgent">Urgent — Immediate escalation</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-submit">
+            <i class="bi bi-send-fill"></i> Send Message
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- SIDE PANELS -->
+    <div class="side-panels">
+
+      <!-- SUPPORT HOURS -->
+      <div class="side-card">
+        <div class="sc-hdr"><i class="bi bi-clock-fill" style="color:var(--primary)"></i> Support Hours</div>
+        <div class="sc-body">
+          <div class="wh-row"><span class="wh-day">Monday – Friday</span><span class="wh-badge open">9AM – 9PM</span></div>
+          <div class="wh-row"><span class="wh-day">Saturday</span><span class="wh-badge open">10AM – 7PM</span></div>
+          <div class="wh-row"><span class="wh-day">Sunday</span><span class="wh-badge busy">Limited Hours</span></div>
+          <div class="wh-row"><span class="wh-day">Email / WhatsApp</span><span class="wh-badge open">24 / 7</span></div>
+          <div style="margin-top:12px;background:var(--green-l);border:1px solid #BBF7D0;border-radius:9px;padding:9px 12px;font-size:.77rem;color:var(--green);font-weight:600;display:flex;align-items:center;gap:7px;">
+            <i class="bi bi-check-circle-fill"></i> Support team is currently online
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTACT INFO CARD -->
+      <div class="side-card">
+        <div class="sc-hdr"><i class="bi bi-building-fill" style="color:var(--teal)"></i> Contact Details</div>
+        <div class="sc-body">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <a href="tel:+919359845632" style="display:flex;align-items:center;gap:11px;padding:11px 13px;background:var(--primary-l);border:1px solid var(--primary-m);border-radius:10px;color:var(--primary);font-size:.82rem;font-weight:600;">
+              <i class="bi bi-telephone-fill" style="font-size:1rem;flex-shrink:0;"></i>
+              <div>
+                <div style="font-weight:800;">+91 93598 45632</div>
+                <div style="font-size:.69rem;color:var(--txt4);font-weight:400;">Mon–Sat, 9AM–9PM</div>
+              </div>
+            </a>
+            <a href="mailto:parkeasemycar@gmail.com" style="display:flex;align-items:center;gap:11px;padding:11px 13px;background:var(--teal-l);border:1px solid #99F6E4;border-radius:10px;color:var(--teal);font-size:.82rem;font-weight:600;">
+              <i class="bi bi-envelope-fill" style="font-size:1rem;flex-shrink:0;"></i>
+              <div>
+                <div style="font-weight:800;">parkeasemycar@gmail.com</div>
+                <div style="font-size:.69rem;color:var(--txt4);font-weight:400;">Response within 2 hours</div>
+              </div>
+            </a>
+            <a href="https://wa.me/919359845632?text=Hello+ParkEase!" target="_blank"
+               style="display:flex;align-items:center;gap:11px;padding:11px 13px;background:var(--green-l);border:1px solid #BBF7D0;border-radius:10px;color:var(--green);font-size:.82rem;font-weight:600;">
+              <i class="bi bi-whatsapp" style="font-size:1rem;flex-shrink:0;"></i>
+              <div>
+                <div style="font-weight:800;">WhatsApp Chat</div>
+                <div style="font-size:.69rem;color:var(--txt4);font-weight:400;">+91 93598 45632 · Instant reply</div>
+              </div>
+            </a>
+          </div>
+          <div style="margin-top:14px;font-size:.8rem;line-height:1.7;color:var(--txt2);">
+            <strong>ParkEase Pvt. Ltd.</strong><br/>
+            3rd Floor, Tech Park, Hinjewadi Phase II<br/>
+            Pune, Maharashtra 411057
+          </div>
+          <a href="https://maps.google.com/?q=Hinjewadi+Pune" target="_blank"
+             style="display:flex;align-items:center;gap:7px;margin-top:10px;background:var(--primary-l);border:1px solid var(--primary-m);border-radius:9px;padding:8px 13px;font-size:.79rem;font-weight:700;color:var(--primary);">
+            <i class="bi bi-map-fill"></i> Open in Google Maps
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FAQ SECTION -->
+  <div style="background:var(--white);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:24px;">
+    <div style="padding:18px 24px;border-bottom:1px solid var(--border);background:linear-gradient(90deg,var(--primary-l),var(--teal-l));">
+      <div style="font-size:.95rem;font-weight:700;color:var(--txt)"><i class="bi bi-question-circle-fill me-2" style="color:var(--primary)"></i>Frequently Asked Questions</div>
+      <div style="font-size:.73rem;color:var(--txt3);margin-top:2px">Quick answers to common questions</div>
+    </div>
+    <div style="padding:20px 24px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-q">How do I cancel a booking? <i class="bi bi-chevron-down"></i></div>
+            <div class="faq-a">Go to My Bookings, find your active booking, and click "Cancel". Cancellations before the booking time can be requested via contact us.</div>
+          </div>
+          <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-q">My payment failed. What should I do? <i class="bi bi-chevron-down"></i></div>
+            <div class="faq-a">Go to My Bookings and click "Retry Payment". If money was deducted, contact us immediately at parkeasemycar@gmail.com with your booking ID.</div>
+          </div>
+          <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-q">How does the monthly pass work? <i class="bi bi-chevron-down"></i></div>
+            <div class="faq-a">Monthly pass gives you unlimited parking entries for a flat monthly fee. A QR code is issued after purchase — scan it at the entry gate for access.</div>
+          </div>
+        </div>
+        <div>
+          <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-q">Can I extend my parking duration? <i class="bi bi-chevron-down"></i></div>
+            <div class="faq-a">Currently extensions require cancelling and re-booking. Contact our support team on WhatsApp for urgent extension assistance.</div>
+          </div>
+          <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-q">My slot is occupied by another vehicle. Help! <i class="bi bi-chevron-down"></i></div>
+            <div class="faq-a">Call us immediately at +91 93598 45632. Our on-ground staff will resolve it within 15 minutes and ensure you get your reserved spot.</div>
+          </div>
+          <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-q">How do I update my vehicle number? <i class="bi bi-chevron-down"></i></div>
+            <div class="faq-a">Go to My Profile → Edit Profile → update your Vehicle Number field and click Save. Changes apply immediately to future bookings.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<footer class="footer">
+  <div class="footer-copy">&copy; 2026 <strong>ParkEase</strong> · parkeasemycar@gmail.com · +91 93598 45632</div>
+  <div class="footer-v">v2.0</div>
+</footer>
+</main>
+
+<script>
+function selectCat(el, val) {
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('categoryInput').value = val;
+}
+function updateCounter() {
+  document.getElementById('charCount').textContent = document.getElementById('msgArea').value.length;
+}
+function toggleFaq(el) { el.classList.toggle('open'); }
+</script>
+</body>
+</html>

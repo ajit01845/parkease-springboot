@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ParkEase Admin – Manage Slots &amp; Locations</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<script>
+function openModal(id){
+  const element = document.getElementById(id);
+  if(!element){
+    console.error('Modal element not found:', id);
+    return;
+  }
+  element.classList.add('show');
+}
+function closeModal(id){
+  const element = document.getElementById(id);
+  if(!element){
+    console.error('Modal element not found:', id);
+    return;
+  }
+  element.classList.remove('show');
+}
+
+function editSlot(btn){
+  const id     = btn.dataset.id     || '1';
+  const slot   = btn.dataset.slot   || 'S1';
+  const status = btn.dataset.status || 'AVAILABLE';
+  const slotNumberEl = document.getElementById('editSlotNumber');
+  const slotStatusEl = document.getElementById('editSlotStatus');
+  const slotFormEl = document.getElementById('editSlotForm');
+  
+  if(!slotNumberEl || !slotStatusEl || !slotFormEl){
+    console.error('Edit slot form elements not found');
+    return;
+  }
+  
+  slotNumberEl.value = slot;
+  slotStatusEl.value = status;
+  slotFormEl.action  = '/admin/slots/update/' + id;
+  openModal('editSlotModal');
+}
+
+function editLocation(btn){
+  const id   = btn.dataset.id;
+  const name = btn.dataset.name;
+  const addr = btn.dataset.addr;
+  const lat  = btn.dataset.lat;
+  const lng  = btn.dataset.lng;
+  
+  const locIdEl = document.getElementById('editLocId');
+  const locNameEl = document.getElementById('editLocName');
+  const locAddrEl = document.getElementById('editLocAddr');
+  const locLatEl = document.getElementById('editLocLat');
+  const locLngEl = document.getElementById('editLocLng');
+  const locFormEl = document.getElementById('editLocForm');
+  
+  if(!locIdEl || !locNameEl || !locAddrEl || !locLatEl || !locLngEl || !locFormEl){
+    console.error('Edit location form elements not found');
+    return;
+  }
+  
+  locIdEl.value   = id;
+  locNameEl.value = name;
+  locAddrEl.value = addr;
+  locLatEl.value  = lat;
+  locLngEl.value  = lng;
+  locFormEl.action = '/admin/location/update/' + id;
+  openModal('editLocationModal');
+}
+
+function confirmDeleteLocation(form){
+  const locName = form.dataset.locationName;
+  return confirm('Delete location ' + locName + '? This will fail if the location has assigned slots.');
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.modal-overlay').forEach(function(m){
+    m.addEventListener('click', function(e){ if(e.target === m) m.classList.remove('show'); });
+  });
+});
+</script>
+
+<style>
+:root{
+  --p:#4F46E5;--pd:#3730A3;--pl:#EEF2FF;--pm:#C7D2FE;
+  --t:#0D9488;--tl:#CCFBF1;
+  --rose:#E11D48;--rose-l:#FFF1F2;
+  --amber:#D97706;--amber-l:#FFFBEB;
+  --green:#16A34A;--green-l:#F0FDF4;
+  --orange:#EA580C;--orange-l:#FFF7ED;
+  --bg:#F8FAFC;--white:#fff;--border:#E2E8F0;
+  --txt:#0F172A;--txt2:#334155;--txt3:#64748B;--txt4:#94A3B8;
+  --dark:#0C0F1A;
+  --sb-w:260px;--nb-h:64px;--r:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--dark);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-gem{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:1.05rem;color:#fff;flex-shrink:0;box-shadow:0 4px 12px rgba(79,70,229,.4);}
+.sb-brand{font-size:1rem;font-weight:800;color:#fff;letter-spacing:-.02em;} .sb-brand span{color:var(--pm);}
+.sb-admin-tag{font-size:.58rem;background:rgba(79,70,229,.3);color:var(--pm);border-radius:6px;padding:2px 7px;font-weight:700;letter-spacing:.06em;margin-top:2px;}
+.sb-body{padding:14px 10px;flex:1;}
+.sb-sec{font-size:.58rem;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.14em;padding:0 12px;margin:16px 0 5px;}
+.sb-sec:first-child{margin-top:0;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:rgba(255,255,255,.55);font-size:.83rem;font-weight:500;transition:all .18s;margin-bottom:2px;}
+.sb-link i{font-size:.9rem;width:18px;text-align:center;flex-shrink:0;}
+.sb-link:hover{background:rgba(255,255,255,.08);color:#fff;}
+.sb-link.active{background:rgba(79,70,229,.35);color:#fff;font-weight:700;}
+.sb-link.active i{color:var(--pm);}
+.sb-link.danger:hover{background:rgba(225,29,72,.2);color:#FB7185;}
+.sb-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;flex-shrink:0;}
+.sb-fn{font-size:.8rem;font-weight:600;color:#fff;} .sb-fr{font-size:.6rem;color:rgba(255,255,255,.4);}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px;z-index:100;box-shadow:var(--shadow);}
+.nb-title{font-size:.9rem;font-weight:700;color:var(--txt);}
+.nb-crumb{font-size:.72rem;color:var(--txt4);} .nb-crumb .cur{color:var(--p);font-weight:600;}
+.nb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nb-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;}
+.nb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;}
+.nb-name{font-size:.82rem;font-weight:600;color:var(--txt);}
+.nb-role{font-size:.6rem;background:#FEF3C7;color:#D97706;border-radius:20px;padding:2px 8px;font-weight:700;}
+.btn-logout{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;color:var(--rose);cursor:pointer;transition:all .18s;}
+.btn-logout:hover{background:var(--rose-l);border-color:var(--rose);}
+
+/* MAIN */
+.main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+.content{padding:28px;flex:1;}
+
+/* COMMON */
+.ph{margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.ph h2{font-size:1.35rem;font-weight:800;color:var(--txt);letter-spacing:-.03em;}
+.ph .sub{font-size:.76rem;color:var(--txt4);margin-top:3px;}
+.page-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:22px;}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+.card-title{font-size:.9rem;font-weight:700;color:var(--txt);}
+.card-sub{font-size:.72rem;color:var(--txt4);margin-top:2px;}
+.card-body{padding:20px;}
+
+/* ALERTS */
+.alert{display:flex;align-items:center;gap:10px;border-radius:10px;padding:11px 15px;margin-bottom:18px;font-size:.81rem;font-weight:600;}
+.alert.success{background:var(--green-l);color:var(--green);border:1px solid #BBF7D0;}
+.alert.error{background:var(--rose-l);color:var(--rose);border:1px solid #FECACA;}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);border-top:3px solid;transition:all .2s;}
+.stat-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+.sc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+.sc-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;}
+.sc-num{font-size:1.7rem;font-weight:800;color:var(--txt);font-family:'JetBrains Mono',monospace;line-height:1;margin-bottom:3px;}
+.sc-lbl{font-size:.71rem;color:var(--txt3);}
+
+/* MAP */
+#adminMap{width:100%;height:340px;border-radius:0 0 var(--r) var(--r);}
+.map-info-bar{padding:10px 20px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:.74rem;color:var(--txt3);}
+.map-leg{display:flex;align-items:center;gap:5px;}
+.map-leg-dot{width:9px;height:9px;border-radius:50%;}
+
+/* LOCATION TABLE */
+.loc-table{width:100%;border-collapse:collapse;}
+.loc-table th{padding:10px 16px;font-size:.67rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;background:var(--bg);}
+.loc-table td{padding:12px 16px;font-size:.82rem;color:var(--txt2);border-bottom:1px solid var(--border);vertical-align:middle;}
+.loc-table tbody tr:last-child td{border-bottom:none;}
+.loc-table tbody tr:hover td{background:#FAFBFC;}
+
+/* TABLE */
+.admin-table{width:100%;border-collapse:collapse;}
+.admin-table thead tr{background:var(--bg);}
+.admin-table th{padding:10px 16px;font-size:.67rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);white-space:nowrap;text-align:left;}
+.admin-table td{padding:12px 16px;font-size:.82rem;color:var(--txt2);border-bottom:1px solid var(--border);vertical-align:middle;}
+.admin-table tbody tr:last-child td{border-bottom:none;}
+.admin-table tbody tr:hover td{background:#FAFBFC;}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.79rem;font-weight:600;}
+.bdg{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:4px 10px;font-size:.69rem;font-weight:700;}
+.bdg.green{background:var(--green-l);color:var(--green);}
+.bdg.rose{background:var(--rose-l);color:var(--rose);}
+.bdg.amber{background:var(--amber-l);color:var(--amber);}
+.bdg.indigo{background:var(--pl);color:var(--p);}
+.bdg.teal{background:var(--tl);color:var(--t);}
+.bdg.gray{background:#F1F5F9;color:var(--txt4);}
+.bdg.orange{background:var(--orange-l);color:var(--orange);}
+
+/* FORM */
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:.75rem;font-weight:700;color:var(--txt2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;}
+.form-ctrl{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 13px;font-size:.87rem;font-family:'Inter',sans-serif;color:var(--txt);background:var(--bg);outline:none;transition:all .18s;}
+.form-ctrl:focus{border-color:var(--p);background:var(--white);box-shadow:0 0 0 3px rgba(79,70,229,.08);}
+.form-hint{font-size:.71rem;color:var(--txt4);margin-top:4px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+/* BUTTONS */
+.btn-p{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:.83rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(79,70,229,.3);transition:all .2s;}
+.btn-p:hover{transform:translateY(-1px);}
+.btn-t{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--t),#0F766E);color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:.83rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;}
+.btn-g{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--green),#15803D);color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:.83rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;}
+.btn-r{display:inline-flex;align-items:center;gap:6px;background:var(--rose-l);color:var(--rose);border:1px solid #FECACA;border-radius:8px;padding:7px 14px;font-size:.78rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .18s;}
+.btn-r:hover{background:var(--rose);color:#fff;}
+.btn-a{display:inline-flex;align-items:center;gap:6px;background:var(--amber-l);color:var(--amber);border:1px solid #FDE68A;border-radius:8px;padding:7px 14px;font-size:.78rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .18s;}
+.btn-a:hover{background:var(--amber);color:#fff;}
+.btn-o{display:inline-flex;align-items:center;gap:6px;background:var(--white);color:var(--txt2);border:1.5px solid var(--border);border-radius:9px;padding:9px 18px;font-size:.83rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;}
+.btn-o:hover{border-color:var(--p);color:var(--p);background:var(--pl);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--white);border-radius:16px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);border:1px solid var(--border);animation:slideUp .28s ease;}
+@keyframes slideUp{from{transform:translateY(26px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-hdr{background:linear-gradient(135deg,var(--p),var(--pd));padding:16px 22px;border-radius:16px 16px 0 0;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1;}
+.modal-hdr.teal-hdr{background:linear-gradient(135deg,var(--t),#0F766E);}
+.modal-hdr h5{font-size:.95rem;font-weight:700;color:#fff;margin:0;}
+.modal-close{background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:7px;width:28px;height:28px;cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;}
+.modal-body{padding:22px;}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+
+/* FOOTER */
+.footer{background:var(--white);border-top:1px solid var(--border);padding:12px 28px;display:flex;align-items:center;justify-content:space-between;}
+.footer-copy{font-size:.74rem;color:var(--txt4);} .footer-copy strong{color:var(--p);}
+.footer-v{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--txt4);background:var(--bg);border:1px solid var(--border);padding:2px 8px;border-radius:6px;}
+
+@media(max-width:1200px){.stats-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:768px){:root{--sb-w:0px;}.sidebar{display:none;}.navbar{left:0;}.content{padding:16px;}.stats-grid{grid-template-columns:1fr 1fr;}.grid-2{grid-template-columns:1fr;}.grid-3{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem">🅿</div>
+    <div>
+      <div class="sb-brand">Park<span>Ease</span></div>
+      <div class="sb-admin-tag">ADMIN PANEL</div>
+    </div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Main</div>
+    <a href="/admin/dashboard"     class="sb-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a href="/admin/users"         class="sb-link"><i class="bi bi-people-fill"></i> Manage Users</a>
+    <a href="/admin/slots"         class="sb-link active"><i class="bi bi-grid-3x3-gap-fill"></i> Parking Slots</a>
+    <a href="/admin/bookings"      class="sb-link"><i class="bi bi-card-list"></i> Bookings</a>
+    <a href="/admin/payments"      class="sb-link"><i class="bi bi-credit-card-fill"></i> Payments</a>
+    <a href="/admin/coupons"       class="sb-link"><i class="bi bi-ticket-perforated-fill"></i> Coupons</a>
+    <a href="/admin/reports"       class="sb-link"><i class="bi bi-bar-chart-line-fill"></i> Reports</a>
+    <a href="/admin/notifications" class="sb-link"><i class="bi bi-bell-fill"></i> Notifications</a>
+    <a href="/admin/profile"       class="sb-link"><i class="bi bi-person-gear-fill"></i> Admin Profile</a>
+    <div class="sb-sec">System</div>
+    <a href="/admin/logout"        class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-av" th:text="${#strings.substring(admin.name,0,1).toUpperCase()}">A</div>
+    <div>
+      <div class="sb-fn" th:text="${admin.name}">Admin</div>
+      <div class="sb-fr">Administrator</div>
+    </div>
+  </div>
+</aside>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div>
+    <div class="nb-title"><i class="bi bi-geo-alt-fill" style="color:var(--p)"></i>&nbsp;Locations &amp; Slots</div>
+    <div class="nb-crumb"><a href="/admin/dashboard" style="color:var(--txt4)">Admin</a> › <span class="cur">Locations &amp; Slots</span></div>
+  </div>
+  <div class="nb-right">
+    <div class="nb-chip">
+      <div class="nb-av" th:text="${#strings.substring(admin.name,0,1).toUpperCase()}">A</div>
+      <span class="nb-name" th:text="${admin.name}">Admin</span>
+      <span class="nb-role">ADMIN</span>
+    </div>
+    <a href="/admin/logout" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+<div class="content">
+
+  <!-- Page Header -->
+  <div class="ph">
+    <div>
+      <h2>📍 Locations &amp; Parking Slots</h2>
+      <div class="sub">Create locations with lat/lng → markers appear instantly on the map · Assign slots to locations</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn-t" onclick="openModal('addLocationModal')">
+        <i class="bi bi-geo-alt-fill"></i> Add Location
+      </button>
+      <button class="btn-p" onclick="openModal('addSlotModal')">
+        <i class="bi bi-plus-lg"></i> Add New Slot
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert success" th:if="${success}">
+    <i class="bi bi-check-circle-fill"></i><span th:text="${success}">Done.</span>
+  </div>
+  <div class="alert error" th:if="${error}">
+    <i class="bi bi-exclamation-circle-fill"></i><span th:text="${error}">Error.</span>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card" style="border-top-color:var(--t);">
+      <div class="sc-top">
+        <div>
+          <div class="sc-num" style="color:var(--t);" th:text="${totalLocations != null ? totalLocations : 0}">0</div>
+          <div class="sc-lbl">Locations</div>
+        </div>
+        <div class="sc-icon" style="background:var(--tl);color:var(--t);"><i class="bi bi-geo-alt-fill"></i></div>
+      </div>
+    </div>
+    <div class="stat-card" style="border-top-color:var(--p);">
+      <div class="sc-top">
+        <div>
+          <div class="sc-num" th:text="${totalSlots != null ? totalSlots : 0}">0</div>
+          <div class="sc-lbl">Total Slots</div>
+        </div>
+        <div class="sc-icon" style="background:var(--pl);color:var(--p);"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+      </div>
+    </div>
+    <div class="stat-card" style="border-top-color:var(--green);">
+      <div class="sc-top">
+        <div>
+          <div class="sc-num" style="color:var(--green);" th:text="${freeSlots != null ? freeSlots : 0}">0</div>
+          <div class="sc-lbl">Available</div>
+        </div>
+        <div class="sc-icon" style="background:var(--green-l);color:var(--green);"><i class="bi bi-check-circle-fill"></i></div>
+      </div>
+    </div>
+    <div class="stat-card" style="border-top-color:var(--rose);">
+      <div class="sc-top">
+        <div>
+          <div class="sc-num" style="color:var(--rose);" th:text="${occSlots != null ? occSlots : 0}">0</div>
+          <div class="sc-lbl">Occupied</div>
+        </div>
+        <div class="sc-icon" style="background:var(--rose-l);color:var(--rose);"><i class="bi bi-x-circle-fill"></i></div>
+      </div>
+    </div>
+    <div class="stat-card" style="border-top-color:var(--amber);">
+      <div class="sc-top">
+        <div>
+          <div class="sc-num" style="color:var(--amber);" th:text="${maintSlots != null ? maintSlots : 0}">0</div>
+          <div class="sc-lbl">Maintenance</div>
+        </div>
+        <div class="sc-icon" style="background:var(--amber-l);color:var(--amber);"><i class="bi bi-tools"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ LOCATIONS CARD ═══════ -->
+  <div class="page-card" style="margin-bottom:22px;">
+    <div class="card-hdr">
+      <div>
+        <div class="card-title">📍 Parking Locations</div>
+        <div class="card-sub" th:text="${(totalLocations != null ? totalLocations : 0) + ' admin-created locations · markers appear instantly on user map'}">0 locations</div>
+      </div>
+      <button class="btn-t" onclick="openModal('addLocationModal')">
+        <i class="bi bi-plus-lg"></i> Add Location
+      </button>
+    </div>
+
+    <!-- Live Admin Map Preview — shows ALL DB locations as markers -->
+    <div id="adminMap"></div>
+    <div class="map-info-bar">
+      <div class="map-leg"><div class="map-leg-dot" style="background:#4F46E5"></div> Location marker</div>
+      <div class="map-leg"><div class="map-leg-dot" style="background:#16A34A"></div> Available slots</div>
+      <div style="margin-left:auto;font-size:.72rem;color:var(--t);font-weight:600;">
+        <i class="bi bi-info-circle"></i> New locations appear here and on the user booking map instantly after save
+      </div>
+    </div>
+
+    <!-- Location table -->
+    <div style="overflow-x:auto;">
+      <table class="loc-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Location Name</th>
+            <th>Address</th>
+            <th>Latitude</th>
+            <th>Longitude</th>
+            <th>Total Slots</th>
+            <th>Available</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="loc,iStat : ${allLocations}">
+            <td th:text="${iStat.count}">1</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;">📍</div>
+                <span style="font-weight:700;color:var(--txt);" th:text="${loc.locationName}">Baner</span>
+              </div>
+            </td>
+            <td style="color:var(--txt3);font-size:.8rem;" th:text="${loc.address}">Baner Road, Pune</td>
+            <td><span class="mono bdg indigo" th:text="${loc.latitude}">18.559</span></td>
+            <td><span class="mono bdg indigo" th:text="${loc.longitude}">73.789</span></td>
+            <td><span class="bdg gray" th:text="${loc.totalSlots}">0</span></td>
+            <td><span class="bdg green" th:text="${loc.availableSlots}">0</span></td>
+            <td>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-a" style="padding:5px 10px;font-size:.72rem;"
+                        onclick="editLocation(this)"
+                        th:data-id="${loc.id}"
+                        th:data-name="${loc.locationName}"
+                        th:data-addr="${loc.address}"
+                        th:data-lat="${loc.latitude}"
+                        th:data-lng="${loc.longitude}"
+                        title="Edit Location">
+                  <i class="bi bi-pencil-fill"></i>
+                </button>
+                <form th:action="@{/admin/location/delete/{id}(id=${loc.id})}" method="post"
+                      style="display:inline"
+                      th:data-location-name="${loc.locationName}"
+                      onsubmit="return confirmDeleteLocation(this)"
+                >
+                  <button type="submit" class="btn-r" style="padding:5px 10px;font-size:.72rem;" title="Delete Location">
+                    <i class="bi bi-trash3-fill"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <tr th:if="${allLocations == null or allLocations.isEmpty()}">
+            <td colspan="8" style="text-align:center;padding:32px;color:var(--txt4);">
+              <i class="bi bi-geo-alt" style="font-size:1.5rem;display:block;margin-bottom:8px;"></i>
+              No locations yet. Click <strong>"Add Location"</strong> to create your first one.<br/>
+              <small>Once created, a map marker appears instantly for users.</small>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════ SLOTS TABLE ═══════ -->
+  <div class="page-card">
+    <div class="card-hdr">
+      <div>
+        <div class="card-title">📋 All Parking Slots</div>
+        <div class="card-sub" th:text="${slots != null ? slots.size() + ' slots configured' : '0 slots'}">0 slots</div>
+      </div>
+      <button class="btn-p" onclick="openModal('addSlotModal')">
+        <i class="bi bi-plus-lg"></i> Add Slot
+      </button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Slot No.</th>
+            <th>Location</th>
+            <th>Block</th>
+            <th>Floor</th>
+            <th>Zone</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>EV</th>
+            <th>Updated</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="slot : ${slots}">
+            <td><span class="bdg indigo mono" th:text="${slot.slotNumber}">S1</span></td>
+            <td>
+              <!-- Show location name by matching locationId -->
+              <span th:if="${slot.locationId != null}">
+                <span th:each="loc : ${allLocations}" th:if="${loc.id == slot.locationId}">
+                  <span class="bdg teal" style="font-size:.67rem;" th:text="${loc.locationName}">Baner</span>
+                </span>
+              </span>
+              <span th:if="${slot.locationId == null}" class="bdg gray">—</span>
+            </td>
+            <td th:text="${slot.block != null ? slot.block : '—'}">A</td>
+            <td th:text="${slot.floor != null ? slot.floor : '—'}">G</td>
+            <td th:text="${slot.zone != null ? slot.zone : '—'}">A</td>
+            <td th:text="${slot.type != null ? slot.type : 'Regular'}">Regular</td>
+            <td>
+              <span class="bdg green"  th:if="${slot.status == 'AVAILABLE'}">Available</span>
+              <span class="bdg teal"   th:if="${slot.status == 'BOOKED'}">Booked</span>
+              <span class="bdg rose"   th:if="${slot.status == 'OCCUPIED'}">Occupied</span>
+              <span class="bdg amber"  th:if="${slot.status == 'MAINTENANCE'}">Maintenance</span>
+            </td>
+            <td>
+              <span class="bdg teal" th:if="${slot.evCharging}"><i class="bi bi-lightning-charge-fill"></i></span>
+              <span class="bdg gray" th:unless="${slot.evCharging}">No</span>
+            </td>
+            <td th:text="${slot.updatedAt != null ? #temporals.format(slot.updatedAt,'dd-MM-yyyy') : '—'}">—</td>
+            <td>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-a" style="padding:5px 10px;font-size:.72rem;"
+                        onclick="editSlot(this)"
+                        th:data-id="${slot.id}"
+                        th:data-slot="${slot.slotNumber}"
+                        th:data-status="${slot.status}"
+                        title="Edit Slot">
+                  <i class="bi bi-pencil-fill"></i>
+                </button>
+                <form th:action="@{/admin/slots/delete/{id}(id=${slot.id})}" method="post"
+                      style="display:inline"
+                      onsubmit="return confirm('Delete slot ' + this.closest('tr').querySelector('.bdg').textContent + '?')">
+                  <button type="submit" class="btn-r" style="padding:5px 10px;font-size:.72rem;" title="Delete Slot">
+                    <i class="bi bi-trash3-fill"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <tr th:if="${slots == null or slots.isEmpty()}">
+            <td colspan="10" style="text-align:center;padding:32px;color:var(--txt4);">
+              <i class="bi bi-grid-3x3-gap" style="font-size:1.5rem;display:block;margin-bottom:8px;"></i>
+              No parking slots found. Click <strong>"Add New Slot"</strong> to add your first slot.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- end .content -->
+
+<!-- ═══════════════ ADD LOCATION MODAL ═══════════════ -->
+<div class="modal-overlay" id="addLocationModal">
+  <div class="modal-box">
+    <div class="modal-hdr teal-hdr">
+      <h5><i class="bi bi-geo-alt-fill" style="margin-right:6px;"></i>Add New Parking Location</h5>
+      <button class="modal-close" onclick="closeModal('addLocationModal')"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="background:linear-gradient(135deg,#F0FDFA,#CCFBF1);border:1px solid #99F6E4;border-radius:10px;padding:12px 15px;margin-bottom:18px;font-size:.78rem;color:#0F766E;">
+        <strong><i class="bi bi-lightning-fill"></i> Instant update:</strong> Once saved, a marker appears on the user booking map and this location becomes selectable — no restart required.
+      </div>
+      <form method="post" th:action="@{/admin/location/add}">
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Location Name *</label>
+            <input type="text" name="locationName" class="form-ctrl" required placeholder="e.g. Baner, Hinjawadi"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Address *</label>
+            <input type="text" name="address" class="form-ctrl" required placeholder="e.g. Baner Road, Pune 411045"/>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Latitude *</label>
+            <input type="number" step="any" name="latitude" class="form-ctrl" required placeholder="e.g. 18.5592"/>
+            <div class="form-hint">Find on Google Maps → right-click → copy coordinates</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Longitude *</label>
+            <input type="number" step="any" name="longitude" class="form-ctrl" required placeholder="e.g. 73.7893"/>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-o" onclick="closeModal('addLocationModal')">Cancel</button>
+          <button type="submit" class="btn-t"><i class="bi bi-geo-alt-fill"></i> Save Location</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ EDIT LOCATION MODAL ═══════════════ -->
+<div class="modal-overlay" id="editLocationModal">
+  <div class="modal-box">
+    <div class="modal-hdr" style="background:linear-gradient(135deg,var(--amber),var(--orange));">
+      <h5><i class="bi bi-pencil-fill" style="margin-right:6px;"></i>Edit Location</h5>
+      <button class="modal-close" onclick="closeModal('editLocationModal')"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <form method="post" id="editLocForm">
+        <input type="hidden" id="editLocId"/>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Location Name *</label>
+            <input type="text" name="locationName" id="editLocName" class="form-ctrl" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Address *</label>
+            <input type="text" name="address" id="editLocAddr" class="form-ctrl" required/>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Latitude *</label>
+            <input type="number" step="any" name="latitude" id="editLocLat" class="form-ctrl" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Longitude *</label>
+            <input type="number" step="any" name="longitude" id="editLocLng" class="form-ctrl" required/>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-o" onclick="closeModal('editLocationModal')">Cancel</button>
+          <button type="submit" class="btn-a"><i class="bi bi-check-lg"></i> Update Location</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ADD SLOT MODAL ═══════════════ -->
+<div class="modal-overlay" id="addSlotModal">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h5><i class="bi bi-plus-circle-fill" style="margin-right:6px;"></i>Add New Parking Slot</h5>
+      <button class="modal-close" onclick="closeModal('addSlotModal')"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <form method="post" th:action="@{/admin/slots/add}">
+
+        <!-- LOCATION ASSIGNMENT (NEW) -->
+        <div class="form-group">
+          <label class="form-label">Assign to Location</label>
+          <select name="locationId" class="form-ctrl">
+            <option value="">— Unassigned —</option>
+            <option th:each="loc : ${allLocations}"
+                    th:value="${loc.id}"
+                    th:text="${loc.locationName}">Baner</option>
+          </select>
+          <div class="form-hint">Slots assigned to a location appear on that location's map marker popup</div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label">Block</label>
+            <input type="text" name="block" class="form-ctrl" placeholder="e.g. A, B, North"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Floor</label>
+            <input type="text" name="floor" class="form-ctrl" placeholder="e.g. G, 1, 2, B1"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Slot Number *</label>
+            <input type="text" name="slotNumber" class="form-ctrl" placeholder="e.g. A1-G01" required
+                   style="font-family:'JetBrains Mono',monospace;font-weight:700;text-transform:uppercase;"/>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Zone</label>
+            <select name="zone" class="form-ctrl">
+              <option value="A">Zone A</option>
+              <option value="B">Zone B</option>
+              <option value="C">Zone C</option>
+              <option value="D">Zone D</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Slot Type</label>
+            <select name="type" class="form-ctrl">
+              <option value="Regular">Regular</option>
+              <option value="EV Bay">EV Bay</option>
+              <option value="Handicap">Handicap</option>
+              <option value="Commercial">Commercial</option>
+              <option value="Bike">Bike</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Initial Status</label>
+            <select name="status" class="form-ctrl">
+              <option value="AVAILABLE">Available</option>
+              <option value="MAINTENANCE">Maintenance</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">EV Charging</label>
+            <select name="evCharging" class="form-ctrl">
+              <option value="false">No</option>
+              <option value="true">Yes – EV Charging</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-o" onclick="closeModal('addSlotModal')">Cancel</button>
+          <button type="submit" class="btn-p"><i class="bi bi-plus-lg"></i>Add Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ EDIT SLOT MODAL ═══════════════ -->
+<div class="modal-overlay" id="editSlotModal">
+  <div class="modal-box">
+    <div class="modal-hdr" style="background:linear-gradient(135deg,var(--t),#0F766E)">
+      <h5><i class="bi bi-pencil-fill" style="margin-right:6px;"></i>Edit Slot Status</h5>
+      <button class="modal-close" onclick="closeModal('editSlotModal')"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <form method="post" id="editSlotForm">
+        <div class="form-group">
+          <label class="form-label">Slot Number</label>
+          <input type="text" id="editSlotNumber" class="form-ctrl" readonly
+                 style="font-family:'JetBrains Mono',monospace;font-weight:700;background:#F1F5F9;"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Update Status *</label>
+          <select name="status" id="editSlotStatus" class="form-ctrl">
+            <option value="AVAILABLE">Available</option>
+            <option value="OCCUPIED">Occupied</option>
+            <option value="MAINTENANCE">Maintenance</option>
+          </select>
+          <div class="form-hint" style="font-size:.72rem;color:var(--txt4);margin-top:4px;">
+            "Booked" is set automatically by the system and clears after Parking Exit.
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-o" onclick="closeModal('editSlotModal')">Cancel</button>
+          <button type="submit" class="btn-t"><i class="bi bi-check-lg"></i>Update Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-copy">&copy; 2026 <strong>ParkEase</strong> · Admin Panel</div>
+  <div class="footer-v">v1.0.0-admin</div>
+</footer>
+</main>
+
+<!-- Leaflet + Admin Map JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+// All locations from DB — no hardcoded coords
+var DB_LOCATIONS = /*[[${allLocations}]]*/ [];
+
+var adminMap = L.map('adminMap', {zoomControl: true});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap', maxZoom: 19
+}).addTo(adminMap);
+
+var lotIcon = L.divIcon({
+  html: '<div style="background:linear-gradient(135deg,#4F46E5,#0D9488);width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 4px 12px rgba(79,70,229,.4);display:flex;align-items:center;justify-content:center;"><span style="transform:rotate(45deg);font-size:1rem;">📍</span></div>',
+  iconSize: [34, 34], iconAnchor: [17, 34], className: ''
+});
+
+var bounds = [];
+
+if (DB_LOCATIONS && DB_LOCATIONS.length > 0) {
+  DB_LOCATIONS.forEach(function(loc) {
+    if (!loc.latitude || !loc.longitude) return;
+    var lat = loc.latitude, lng = loc.longitude;
+    bounds.push([lat, lng]);
+
+    var totalSlots = loc.totalSlots || 0;
+    var avail      = loc.availableSlots || 0;
+    var popHtml    =
+      '<div style="font-family:Inter,sans-serif;padding:6px 4px;min-width:180px;">' +
+      '<strong style="font-size:.9rem;">' + loc.locationName + '</strong><br/>' +
+      '<small style="color:#64748B;">' + loc.address + '</small><br/>' +
+      '<div style="margin-top:6px;display:flex;gap:8px;">' +
+      '<span style="background:#F0FDF4;color:#16A34A;padding:2px 8px;border-radius:20px;font-size:.72rem;font-weight:700;">' + avail + ' available</span>' +
+      '<span style="background:#EEF2FF;color:#4F46E5;padding:2px 8px;border-radius:20px;font-size:.72rem;font-weight:700;">' + totalSlots + ' total</span>' +
+      '</div>' +
+      '<div style="margin-top:5px;font-size:.7rem;color:#64748B;">Lat: ' + lat.toFixed(4) + ', Lng: ' + lng.toFixed(4) + '</div>' +
+      '</div>';
+
+    L.marker([lat, lng], {icon: lotIcon}).addTo(adminMap)
+      .bindPopup(popHtml);
+  });
+
+  if (bounds.length > 0) {
+    if (bounds.length === 1) {
+      adminMap.setView(bounds[0], 15);
+    } else {
+      adminMap.fitBounds(bounds, {padding: [40, 40]});
+    }
+  }
+} else {
+  // No locations yet — center on Pune
+  adminMap.setView([18.5204, 73.8567], 12);
+  L.popup()
+    .setLatLng([18.5204, 73.8567])
+    .setContent('<div style="font-family:Inter,sans-serif;padding:4px;">No locations yet.<br/><strong>Add your first location</strong> to see it here.</div>')
+    .openOn(adminMap);
+}
+/*]]>*/
+</script>
+</body>
+</html>

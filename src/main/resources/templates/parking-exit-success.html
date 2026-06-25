@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ParkEase – Exit Successful</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+:root {
+  --primary:   #4F46E5;
+  --primary-l: #EEF2FF;
+  --teal:      #0D9488;
+  --teal-l:    #CCFBF1;
+  --green:     #16A34A;
+  --green-l:   #F0FDF4;
+  --bg:        #F8FAFC;
+  --white:     #FFFFFF;
+  --border:    #E2E8F0;
+  --txt:       #0F172A;
+  --txt2:      #334155;
+  --txt3:      #64748B;
+  --txt4:      #94A3B8;
+  --shadow-md: 0 4px 16px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+a{text-decoration:none;color:inherit;}
+
+.wrap{max-width:560px;width:100%;}
+
+.success-banner{background:linear-gradient(135deg,#16A34A,#0D9488);border-radius:20px 20px 0 0;padding:36px 32px;text-align:center;color:#fff;}
+.success-icon{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin:0 auto 16px;}
+.success-banner h1{font-size:1.4rem;font-weight:800;letter-spacing:-.02em;margin-bottom:6px;}
+.success-banner p{font-size:.85rem;color:rgba(255,255,255,.85);}
+
+.receipt{background:var(--white);border:1px solid var(--border);border-top:none;border-radius:0 0 20px 20px;box-shadow:var(--shadow-md);padding:28px 32px;}
+
+.r-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px dashed var(--border);font-size:.86rem;}
+.r-row:last-child{border-bottom:none;}
+.r-label{color:var(--txt4);display:flex;align-items:center;gap:8px;}
+.r-label i{color:var(--primary);font-size:.95rem;width:16px;text-align:center;}
+.r-value{font-weight:700;color:var(--txt);font-family:'JetBrains Mono',monospace;}
+
+.amount-row{background:var(--green-l);border:1.5px solid #BBF7D0;border-radius:12px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;margin:18px 0 4px;}
+.amount-row .al{font-size:.8rem;font-weight:700;color:var(--green);}
+.amount-row .av{font-size:1.4rem;font-weight:800;color:var(--green);font-family:'JetBrains Mono',monospace;}
+
+.actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;}
+.btn{flex:1;min-width:160px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:13px;font-size:.85rem;font-weight:700;transition:all .2s;border:none;cursor:pointer;}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.3);}
+.btn-primary:hover{transform:translateY(-2px);}
+.btn-ghost{background:var(--bg);color:var(--txt2);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--primary-l);color:var(--primary);border-color:var(--primary);}
+
+.footnote{text-align:center;font-size:.74rem;color:var(--txt4);margin-top:18px;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- SUCCESS BANNER -->
+  <div class="success-banner">
+    <div class="success-icon"><i class="bi bi-check-lg"></i></div>
+    <h1>Exit Recorded Successfully</h1>
+    <p>Slot <strong th:text="${booking.slotNumber}">S4</strong> is now available for the next driver</p>
+  </div>
+
+  <!-- RECEIPT -->
+  <div class="receipt">
+
+    <!-- RECEIPT ROWS -->
+    <div class="r-row">
+      <span class="r-label"><i class="bi bi-hash"></i>Booking ID</span>
+      <span class="r-value" th:text="'#PK-' + ${booking.id}">#PK-1</span>
+    </div>
+
+    <div class="r-row">
+      <span class="r-label"><i class="bi bi-p-circle-fill"></i>Slot Number</span>
+      <span class="r-value" th:text="${booking.slotNumber}">S4</span>
+    </div>
+
+    <div class="r-row">
+      <span class="r-label"><i class="bi bi-car-front-fill"></i>Vehicle</span>
+      <span class="r-value" th:text="${booking.vehicleNumber}">MH12AB1234</span>
+    </div>
+
+    <div class="r-row">
+      <span class="r-label"><i class="bi bi-calendar-event"></i>Booked Window</span>
+      <span class="r-value" th:text="${booking.startTime} + ' – ' + ${booking.endTime}">09:00 – 11:00</span>
+    </div>
+
+    <div class="r-row">
+      <span class="r-label"><i class="bi bi-door-open-fill"></i>Exit Time</span>
+      <span class="r-value" 
+            th:text="${booking.exitTime != null} ? ${#temporals.format(booking.exitTime, 'dd MMM, HH:mm:ss')} : '—'">
+            09 Jun, 11:02:31</span>
+    </div>
+
+    <div class="r-row">
+      <span class="r-label"><i class="bi bi-hourglass-split"></i>Duration Parked</span>
+      <span class="r-value"
+            th:text="${booking.actualDurationMinutes != null} ? (${booking.actualDurationMinutes} + ' min') : '—'">
+            122 min</span>
+    </div>
+
+    <!-- OVERSTAY INFO (Only show if overstay detected) -->
+    <div class="r-row" th:if="${booking.overstayDurationMinutes != null && booking.overstayDurationMinutes > 0}"
+         style="background:var(--green-l);border:1px solid #BBF7D0;border-radius:8px;padding:12px;margin:8px 0;">
+      <span class="r-label" style="color:var(--green)"><i class="bi bi-exclamation-triangle-fill"></i>Overstay Detected</span>
+      <span class="r-value" style="color:var(--green)" 
+            th:text="${booking.overstayDurationMinutes} + ' min extra'">22 min extra</span>
+    </div>
+
+    <div class="r-row" th:if="${booking.baseAmount != null}">
+      <span class="r-label"><i class="bi bi-cash-stack"></i>Base Amount</span>
+      <span class="r-value" th:text="'₹' + ${booking.baseAmount}">₹40</span>
+    </div>
+
+    <div class="r-row" th:if="${booking.overstayAmount != null && booking.overstayAmount > 0}">
+      <span class="r-label"><i class="bi bi-cash-stack"></i>Overstay Charges</span>
+      <span class="r-value" style="color:var(--teal)" th:text="'₹' + ${booking.overstayAmount}">₹30</span>
+    </div>
+
+    <div class="r-row">
+      <span class="r-label"><i class="bi bi-check-circle-fill" style="color:var(--green)"></i>Status</span>
+      <span class="r-value" style="color:var(--green)" th:text="${booking.status}">COMPLETED</span>
+    </div>
+
+    <!-- FINAL AMOUNT -->
+    <div class="amount-row">
+      <span class="al"><i class="bi bi-cash-coin"></i> Final Amount Charged</span>
+      <span class="av" th:text="'₹' + ${booking.finalAmount != null ? booking.finalAmount : booking.amount}">₹70</span>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="actions">
+      <a th:href="'/user/parking-exit/' + ${booking.id} + '/receipt'" class="btn btn-primary" target="_blank">
+        <i class="bi bi-file-earmark-pdf-fill"></i> Download Receipt
+      </a>
+      <a href="/user/book-parking" class="btn btn-ghost"><i class="bi bi-p-circle-fill"></i> Book Again</a>
+      <a href="/user/dashboard" class="btn btn-ghost"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    </div>
+
+    <!-- FOOTNOTE -->
+    <div class="footnote">A copy of this receipt is saved under My Bookings.</div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ParkEase – Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+:root {
+  --primary:   #4F46E5;
+  --primary-l: #EEF2FF;
+  --primary-m: #C7D2FE;
+  --primary-d: #3730A3;
+  --teal:      #0D9488;
+  --teal-l:    #CCFBF1;
+  --rose:      #E11D48;
+  --rose-l:    #FFF1F2;
+  --green:     #16A34A;
+  --green-l:   #F0FDF4;
+  --amber:     #D97706;
+  --amber-l:   #FFFBEB;
+  --bg:        #F8FAFC;
+  --white:     #FFFFFF;
+  --border:    #E2E8F0;
+  --txt:       #0F172A;
+  --txt2:      #334155;
+  --txt3:      #64748B;
+  --txt4:      #94A3B8;
+  --sb-w:      250px;
+  --nb-h:      64px;
+  --shadow:    0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:#F1F5F9;} ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.sb-gem{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;flex-shrink:0;box-shadow:0 4px 12px rgba(79,70,229,.3);}
+.sb-brand{font-size:1.05rem;font-weight:800;color:var(--txt);} .sb-brand span{color:var(--primary);}
+.sb-body{padding:16px 10px;flex:1;}
+.sb-sec{font-size:.6rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.12em;padding:0 10px;margin:18px 0 6px;}
+.sb-sec:first-child{margin-top:0;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--txt3);font-size:.84rem;font-weight:500;transition:all .18s;margin-bottom:2px;}
+.sb-link i{font-size:.95rem;width:18px;text-align:center;}
+.sb-link:hover{background:var(--bg);color:var(--txt);}
+.sb-link.active{background:var(--primary-l);color:var(--primary);font-weight:600;}
+.sb-link.danger:hover{background:var(--rose-l);color:var(--rose);}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;flex-shrink:0;}
+.sb-fn{font-size:.8rem;font-weight:600;color:var(--txt);} .sb-fr{font-size:.62rem;color:var(--txt4);}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px;z-index:100;box-shadow:var(--shadow);}
+.nb-title{font-size:.9rem;font-weight:700;color:var(--txt);}
+.nb-sub{font-size:.73rem;color:var(--txt4);}
+.nb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nb-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;}
+.nb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;}
+.nb-name{font-size:.82rem;font-weight:600;color:var(--txt);}
+.btn-logout{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;color:var(--rose);cursor:pointer;transition:all .18s;}
+.btn-logout:hover{background:var(--rose-l);border-color:var(--rose);}
+
+/* LAYOUT */
+.main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+.content{padding:28px;flex:1;}
+
+/* WELCOME BANNER */
+.welcome-banner{background:linear-gradient(135deg,#1e1b4b 0%,var(--primary-d) 40%,var(--teal) 100%);border-radius:20px;padding:28px 32px;margin-bottom:28px;position:relative;overflow:hidden;}
+.welcome-banner::before{content:'';position:absolute;top:-60px;right:-60px;width:240px;height:240px;background:rgba(255,255,255,.05);border-radius:50%;}
+.welcome-banner::after{content:'';position:absolute;bottom:-40px;left:160px;width:160px;height:160px;background:rgba(255,255,255,.04);border-radius:50%;}
+.wb-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.wb-greeting{font-size:.8rem;color:rgba(255,255,255,.55);margin-bottom:5px;}
+.wb-name{font-size:1.6rem;font-weight:800;color:#fff;letter-spacing:-.03em;margin-bottom:6px;}
+.wb-sub{font-size:.82rem;color:rgba(255,255,255,.6);}
+.wb-right{display:flex;gap:12px;flex-wrap:wrap;}
+.wb-btn{display:flex;align-items:center;gap:7px;border-radius:10px;padding:10px 20px;font-size:.86rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;text-decoration:none;}
+.wb-btn-primary{background:#fff;color:var(--primary);box-shadow:0 4px 14px rgba(0,0,0,.15);}
+.wb-btn-primary:hover{transform:translateY(-1px);color:var(--primary);}
+.wb-btn-outline{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);color:#fff;}
+.wb-btn-outline:hover{background:rgba(255,255,255,.2);color:#fff;}
+.wb-stats{display:flex;gap:24px;margin-top:22px;flex-wrap:wrap;}
+.wb-stat{text-align:center;}
+.wb-stat .wbs-val{font-size:1.6rem;font-weight:800;color:#fff;font-family:'JetBrains Mono',monospace;}
+.wb-stat .wbs-lbl{font-size:.65rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);transition:all .2s;cursor:default;}
+.stat-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+.stat-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;}
+.si-indigo{background:var(--primary-l);} .si-indigo i{color:var(--primary);}
+.si-green{background:var(--green-l);} .si-green i{color:var(--green);}
+.si-amber{background:var(--amber-l);} .si-amber i{color:var(--amber);}
+.si-teal{background:var(--teal-l);} .si-teal i{color:var(--teal);}
+.stat-val{font-size:1.7rem;font-weight:800;color:var(--txt);font-family:'JetBrains Mono',monospace;line-height:1;}
+.stat-lbl{font-size:.73rem;color:var(--txt4);margin-top:3px;}
+.stat-trend{font-size:.68rem;font-weight:700;margin-top:5px;display:flex;align-items:center;gap:3px;}
+.trend-up{color:var(--green);}
+.trend-info{color:var(--primary);}
+
+/* CONTENT GRID */
+.content-grid{display:grid;grid-template-columns:1fr 320px;gap:24px;}
+
+/* CARD */
+.card{background:var(--white);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-md);overflow:hidden;}
+.card-hdr{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-hdr-left{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:700;color:var(--txt);}
+.card-hdr-left i{color:var(--primary);}
+.card-hdr-link{font-size:.76rem;font-weight:600;color:var(--primary);display:flex;align-items:center;gap:4px;}
+.card-hdr-link:hover{text-decoration:underline;}
+.card-body{padding:20px 22px;}
+
+/* RECENT BOOKINGS TABLE */
+.booking-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);}
+.booking-row:last-child{border-bottom:none;}
+.br-slot{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex-shrink:0;}
+.br-slot .brs-label{font-size:.48rem;font-weight:700;opacity:.7;}
+.br-slot .brs-val{font-size:.85rem;font-weight:800;font-family:'JetBrains Mono',monospace;}
+.br-info{flex:1;min-width:0;}
+.br-ref{font-size:.83rem;font-weight:700;color:var(--txt);}
+.br-meta{font-size:.72rem;color:var(--txt4);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;}
+.br-right{text-align:right;flex-shrink:0;}
+.br-amount{font-size:.9rem;font-weight:800;color:var(--primary);font-family:'JetBrains Mono',monospace;}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:2px 9px;font-size:.67rem;font-weight:700;margin-top:4px;}
+.badge-confirmed{background:var(--green-l);color:var(--green);border:1px solid #BBF7D0;}
+.badge-pending{background:var(--amber-l);color:var(--amber);border:1px solid #FDE68A;}
+.badge-cancelled{background:var(--rose-l);color:var(--rose);border:1px solid #FECACA;}
+.badge-completed{background:var(--teal-l);color:var(--teal);border:1px solid #99F6E4;}
+
+/* SLOT AVAILABILITY */
+.slot-overview{display:flex;gap:12px;margin-bottom:16px;}
+.slot-stat{flex:1;text-align:center;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 8px;}
+.slot-stat .ss-val{font-size:1.4rem;font-weight:800;font-family:'JetBrains Mono',monospace;}
+.slot-stat .ss-lbl{font-size:.65rem;color:var(--txt4);margin-top:2px;}
+.ss-avail{color:var(--green);}
+.ss-booked{color:var(--rose);}
+.ss-total{color:var(--primary);}
+
+.avail-bar-wrap{margin-bottom:14px;}
+.avail-bar-label{display:flex;justify-content:space-between;font-size:.73rem;font-weight:600;color:var(--txt3);margin-bottom:6px;}
+.avail-bar{height:10px;background:var(--border);border-radius:10px;overflow:hidden;}
+.avail-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--teal));border-radius:10px;transition:width .8s ease;}
+
+/* QUICK ACTIONS */
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.qa-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:16px 10px;border-radius:12px;border:1.5px solid var(--border);cursor:pointer;transition:all .2s;text-decoration:none;background:var(--bg);}
+.qa-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.qa-btn .qa-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.qa-btn .qa-label{font-size:.74rem;font-weight:700;color:var(--txt2);text-align:center;}
+.qa-book{border-color:var(--primary-m);} .qa-book:hover{background:var(--primary-l);border-color:var(--primary);}
+.qa-book .qa-icon{background:var(--primary-l);}  .qa-book .qa-icon i{color:var(--primary);}
+.qa-bookings{border-color:#BBF7D0;} .qa-bookings:hover{background:var(--green-l);border-color:var(--green);}
+.qa-bookings .qa-icon{background:var(--green-l);} .qa-bookings .qa-icon i{color:var(--green);}
+.qa-pass{border-color:#FDE68A;} .qa-pass:hover{background:var(--amber-l);border-color:var(--amber);}
+.qa-pass .qa-icon{background:var(--amber-l);} .qa-pass .qa-icon i{color:var(--amber);}
+.qa-exit{border-color:#FECACA;} .qa-exit:hover{background:var(--rose-l);border-color:var(--rose);}
+.qa-exit .qa-icon{background:var(--rose-l);} .qa-exit .qa-icon i{color:var(--rose);}
+
+/* ACTIVE PASS MINI */
+.active-pass-mini{background:linear-gradient(135deg,#1e1b4b,var(--teal));border-radius:14px;padding:16px 18px;color:#fff;margin-top:16px;}
+.apm-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.apm-badge{background:rgba(74,222,128,.2);border:1px solid rgba(74,222,128,.3);border-radius:20px;padding:3px 10px;font-size:.68rem;font-weight:700;color:#4ADE80;}
+.apm-code{font-size:1rem;font-weight:800;font-family:'JetBrains Mono',monospace;color:#A5B4FC;}
+.apm-info{font-size:.73rem;color:rgba(255,255,255,.55);}
+
+/* NO BOOKINGS */
+.no-bookings{text-align:center;padding:32px 20px;color:var(--txt4);}
+.no-bookings i{font-size:2.5rem;display:block;margin-bottom:10px;color:var(--border);}
+.no-bookings p{font-size:.82rem;margin-bottom:14px;}
+.btn-book-now{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border-radius:9px;padding:9px 20px;font-size:.84rem;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(79,70,229,.25);}
+.btn-book-now:hover{color:#fff;transform:translateY(-1px);}
+
+/* ALERTS */
+.alert{padding:13px 16px;border-radius:10px;font-size:.84rem;font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+.alert-success{background:var(--green-l);color:var(--green);border:1.5px solid #BBF7D0;}
+
+.footer{background:var(--white);border-top:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;}
+.footer-copy{font-size:.76rem;color:var(--txt4);} .footer-copy strong{color:var(--primary);}
+.footer-v{font-family:'JetBrains Mono',monospace;font-size:.64rem;color:var(--txt4);background:var(--bg);border:1px solid var(--border);padding:3px 9px;border-radius:6px;}
+
+@media(max-width:1100px){.content-grid{grid-template-columns:1fr;}.stats-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){:root{--sb-w:0px;}.sidebar{display:none;}.navbar{left:0;padding-left:16px;}.content{padding:16px;}.stats-grid{grid-template-columns:1fr 1fr;}.wb-stats{gap:16px;}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem">🅿</div>
+    <div>
+      <div class="sb-brand">Park<span>Ease</span></div>
+      <div style="font-size:.6rem;color:var(--txt4)">Parking Management</div>
+    </div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Main Menu</div>
+    <a href="/user/dashboard"        class="sb-link active"><i class="bi bi-speedometer2"></i> Home</a>
+    <a href="/user/book-parking"     class="sb-link"><i class="bi bi-p-circle-fill"></i> Book Parking</a>
+    <a href="/user/my-bookings"      class="sb-link"><i class="bi bi-card-list"></i> My Bookings</a>
+    <a href="/user/parking-location" class="sb-link"><i class="bi bi-geo-alt-fill"></i> Parking Map</a>
+    <a href="/user/monthly-pass"     class="sb-link"><i class="bi bi-ticket-perforated-fill"></i> Monthly Pass</a>
+    <a href="/user/parking-exit"     class="sb-link"><i class="bi bi-door-open-fill"></i> Parking Exit</a>
+    <div class="sb-sec">Account</div>
+    <a href="/user/profile"  class="sb-link"><i class="bi bi-person-circle"></i> My Profile</a>
+    <a href="/user/contact"  class="sb-link"><i class="bi bi-headset"></i> Contact Us</a>
+    <a href="/logout"        class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+    <div>
+      <div class="sb-fn" th:text="${user.name}">Ajit Kumar</div>
+      <div class="sb-fr" th:text="${user.role}">USER</div>
+    </div>
+  </div>
+</aside>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div>
+    <div class="nb-title"><i class="bi bi-speedometer2 me-2" style="color:var(--primary)"></i>Home</div>
+    <div class="nb-sub" id="navDate">Loading date...</div>
+  </div>
+  <div class="nb-right">
+    <div class="nb-chip">
+      <div class="nb-av" th:text="${#strings.substring(user.name,0,1).toUpperCase()}">A</div>
+      <span class="nb-name" th:text="${user.name}">Ajit Kumar</span>
+    </div>
+    <a href="/logout" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+</nav>
+
+<main class="main">
+<div class="content">
+
+  <!-- Flash Messages -->
+  <div class="alert alert-success" th:if="${success}" style="display:flex;">
+    <i class="bi bi-check-circle-fill"></i><span th:text="${success}">Success</span>
+  </div>
+
+  <!-- WELCOME BANNER -->
+  <div class="welcome-banner">
+    <div class="wb-top">
+      <div>
+        <div class="wb-greeting" id="greeting">Good morning 👋</div>
+        <div class="wb-name" th:text="'Welcome back, ' + ${user.name} + '!'">Welcome back, Ajit , !</div>
+        <div class="wb-sub">Here's your parking overview for today</div>
+      </div>
+      <div class="wb-right">
+        <a href="/user/book-parking" class="wb-btn wb-btn-primary">
+          <i class="bi bi-p-circle-fill"></i> Book Parking
+        </a>
+        <a href="/user/my-bookings" class="wb-btn wb-btn-outline">
+          <i class="bi bi-card-list"></i> My Bookings
+        </a>
+      </div>
+    </div>
+    <div class="wb-stats">
+      <div class="wb-stat">
+        <div class="wbs-val" th:text="${totalBookings}">0</div>
+        <div class="wbs-lbl">Total Bookings</div>
+      </div>
+      <div class="wb-stat" style="border-left:1px solid rgba(255,255,255,.15);padding-left:24px;">
+        <div class="wbs-val" th:text="${activeBookings}">0</div>
+        <div class="wbs-lbl">Active Now</div>
+      </div>
+      <div class="wb-stat" style="border-left:1px solid rgba(255,255,255,.15);padding-left:24px;">
+        <div class="wbs-val" th:text="${availableSlots}">0</div>
+        <div class="wbs-lbl">Slots Free Today</div>
+      </div>
+      <div class="wb-stat" style="border-left:1px solid rgba(255,255,255,.15);padding-left:24px;">
+        <div class="wbs-val" th:text="${cancelledCount}">0</div>
+        <div class="wbs-lbl">Cancelled</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon si-indigo"><i class="bi bi-calendar-check-fill"></i></div>
+      <div>
+        <div class="stat-val" th:text="${totalBookings}">0</div>
+        <div class="stat-lbl">Total Bookings</div>
+        <div class="stat-trend trend-info"><i class="bi bi-info-circle-fill"></i> All time</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon si-green"><i class="bi bi-check-circle-fill"></i></div>
+      <div>
+        <div class="stat-val" th:text="${activeBookings}">0</div>
+        <div class="stat-lbl">Active Bookings</div>
+        <div class="stat-trend trend-up"><i class="bi bi-circle-fill" style="font-size:.4rem"></i> Confirmed</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon si-teal"><i class="bi bi-p-circle-fill"></i></div>
+      <div>
+        <div class="stat-val" th:text="${availableSlots}">0</div>
+        <div class="stat-lbl">Available Slots</div>
+        <div class="stat-trend trend-info"><i class="bi bi-arrow-up-right"></i> Out of <span th:text="${totalSlots}">20</span></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon si-amber"><i class="bi bi-ticket-perforated-fill"></i></div>
+      <div>
+        <div class="stat-val" th:text="${activePass != null ? 'YES' : 'NO'}">NO</div>
+        <div class="stat-lbl">Monthly Pass</div>
+        <div class="stat-trend" th:if="${activePass != null}" style="color:var(--green)">
+          <i class="bi bi-check-circle-fill"></i> Active
+        </div>
+        <div class="stat-trend" th:unless="${activePass != null}" style="color:var(--txt4)">
+          <i class="bi bi-x-circle"></i> Not active
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT GRID -->
+  <div class="content-grid">
+
+    <!-- LEFT: RECENT BOOKINGS -->
+    <div>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-hdr-left"><i class="bi bi-clock-history"></i> Recent Bookings</div>
+          <a href="/user/my-bookings" class="card-hdr-link">
+            View all <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+        <div class="card-body">
+
+          <!-- No bookings -->
+          <div class="no-bookings" th:if="${recentBookings.empty}">
+            <i class="bi bi-calendar-x"></i>
+            <p>No bookings yet. Reserve your first parking slot!</p>
+            <a href="/user/book-parking" class="btn-book-now">
+              <i class="bi bi-plus-circle-fill"></i> Book Now
+            </a>
+          </div>
+
+          <!-- Booking rows -->
+          <div th:each="booking : ${recentBookings}" class="booking-row">
+            <div class="br-slot">
+              <span class="brs-label">SLOT</span>
+              <span class="brs-val" th:text="${booking.slotNumber}">S4</span>
+            </div>
+            <div class="br-info">
+              <div class="br-ref" th:text="'Booking #PK-' + ${booking.id}">Booking #PK-1</div>
+              <div class="br-meta">
+                <span><i class="bi bi-calendar3 me-1"></i><span th:text="${booking.bookingDate}">2026-05-01</span></span>
+                <span><i class="bi bi-clock me-1"></i><span th:text="${booking.startTime + ' – ' + booking.endTime}">09:00–11:00</span></span>
+                <span><i class="bi bi-car-front-fill me-1"></i><span th:text="${booking.vehicleNumber}">MH12AB1234</span></span>
+              </div>
+            </div>
+            <div class="br-right">
+              <div class="br-amount" th:text="'₹' + ${booking.amount}">₹70</div>
+              <div>
+                <span th:class="${'badge badge-' + #strings.toLowerCase(booking.status.toString())}"
+                      th:text="${booking.status}">CONFIRMED</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+
+      <!-- SLOT AVAILABILITY -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-hdr-left"><i class="bi bi-grid-3x3-gap-fill"></i> Slot Availability</div>
+          <a href="/user/book-parking" class="card-hdr-link">Book <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="card-body">
+          <div class="slot-overview">
+            <div class="slot-stat">
+              <div class="ss-val ss-avail" th:text="${availableSlots}">15</div>
+              <div class="ss-lbl">Available</div>
+            </div>
+            <div class="slot-stat">
+              <div class="ss-val ss-booked" th:text="${totalSlots - availableSlots}">5</div>
+              <div class="ss-lbl">Occupied</div>
+            </div>
+            <div class="slot-stat">
+              <div class="ss-val ss-total" th:text="${totalSlots}">20</div>
+              <div class="ss-lbl">Total</div>
+            </div>
+          </div>
+          <div class="avail-bar-wrap">
+            <div class="avail-bar-label">
+              <span>Occupancy Today</span>
+              <span th:text="${totalSlots > 0 ? #numbers.formatDecimal((totalSlots - availableSlots) * 100.0 / totalSlots, 0, 0) + '%' : '0%'}">25%</span>
+            </div>
+            <div class="avail-bar">
+              <div class="avail-fill"
+                   th:style="${totalSlots > 0 ? 'width:' + ((totalSlots - availableSlots) * 100 / totalSlots) + '%' : 'width:0%'}"></div>
+            </div>
+          </div>
+          <a href="/user/book-parking" style="display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border-radius:10px;padding:10px;font-size:.84rem;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(79,70,229,.25);transition:all .2s;">
+            <i class="bi bi-p-circle-fill"></i> Reserve a Slot Now
+          </a>
+        </div>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-hdr-left"><i class="bi bi-lightning-charge-fill"></i> Quick Actions</div>
+        </div>
+        <div class="card-body">
+          <div class="quick-actions">
+            <a href="/user/book-parking"     class="qa-btn qa-book">
+              <div class="qa-icon"><i class="bi bi-p-circle-fill"></i></div>
+              <span class="qa-label">Book Parking</span>
+            </a>
+            <a href="/user/my-bookings"      class="qa-btn qa-bookings">
+              <div class="qa-icon"><i class="bi bi-card-list"></i></div>
+              <span class="qa-label">My Bookings</span>
+            </a>
+            <a href="/user/monthly-pass"     class="qa-btn qa-pass">
+              <div class="qa-icon"><i class="bi bi-ticket-perforated-fill"></i></div>
+              <span class="qa-label">Monthly Pass</span>
+            </a>
+            <a href="/user/parking-exit"     class="qa-btn qa-exit">
+              <div class="qa-icon"><i class="bi bi-door-open-fill"></i></div>
+              <span class="qa-label">Parking Exit</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVE PASS MINI (show only if has pass) -->
+      <div th:if="${activePass != null}" class="card">
+        <div class="card-hdr">
+          <div class="card-hdr-left"><i class="bi bi-ticket-perforated-fill"></i> Active Monthly Pass</div>
+          <a href="/user/monthly-pass" class="card-hdr-link">View <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="card-body">
+          <div class="active-pass-mini">
+            <div class="apm-top">
+              <div>
+                <div style="font-size:.65rem;color:rgba(255,255,255,.5);margin-bottom:3px;">PASS CODE</div>
+                <div class="apm-code" th:text="${activePass.passCode}">PE-1-1234</div>
+              </div>
+              <div class="apm-badge"><i class="bi bi-check-circle-fill me-1"></i>ACTIVE</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.75rem;">
+              <div>
+                <div style="color:rgba(255,255,255,.45);font-size:.62rem;">PLAN</div>
+                <div style="color:#fff;font-weight:700;" th:text="${activePass.planType}">STANDARD</div>
+              </div>
+              <div>
+                <div style="color:rgba(255,255,255,.45);font-size:.62rem;">EXPIRES</div>
+                <div style="color:#fff;font-weight:700;" th:text="${activePass.endDate}">2026-06-30</div>
+              </div>
+              <div>
+                <div style="color:rgba(255,255,255,.45);font-size:.62rem;">DAYS LEFT</div>
+                <div style="color:#4ADE80;font-weight:800;font-family:'JetBrains Mono',monospace;" th:text="${activePass.daysRemaining}">29</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+<footer class="footer">
+  <div class="footer-copy">&copy; 2026 <strong>ParkEase</strong> · Designed by <strong>Ajit</strong></div>
+  <div class="footer-v">v1.0.0</div>
+</footer>
+</main>
+
+<script>
+// Greeting based on time
+function setGreeting() {
+  const h = new Date().getHours();
+  let g = h < 12 ? 'Good morning ☀️' : h < 17 ? 'Good afternoon 🌤️' : 'Good evening 🌙';
+  document.getElementById('greeting').textContent = g;
+}
+
+// Date in navbar
+function setDate() {
+  const now = new Date();
+  document.getElementById('navDate').textContent =
+    now.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+}
+
+setGreeting();
+setDate();
+</script>
+</body>
+</html>

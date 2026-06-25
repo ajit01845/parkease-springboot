@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ParkEase Admin – Contact Messages</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+:root{
+  --p:#4F46E5;--pd:#3730A3;--pl:#EEF2FF;--pm:#C7D2FE;
+  --t:#0D9488;--tl:#CCFBF1;
+  --rose:#E11D48;--rose-l:#FFF1F2;
+  --amber:#D97706;--amber-l:#FFFBEB;
+  --green:#16A34A;--green-l:#F0FDF4;
+  --bg:#F8FAFC;--white:#fff;--border:#E2E8F0;
+  --txt:#0F172A;--txt2:#334155;--txt3:#64748B;--txt4:#94A3B8;
+  --dark:#0C0F1A;
+  --sb-w:260px;--nb-h:64px;--r:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px;}
+
+.sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--dark);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-gem{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:1.05rem;color:#fff;flex-shrink:0;}
+.sb-brand{font-size:1rem;font-weight:800;color:#fff;} .sb-brand span{color:var(--pm);}
+.sb-body{padding:14px 10px;flex:1;}
+.sb-sec{font-size:.58rem;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.14em;padding:0 12px;margin:16px 0 5px;}
+.sb-sec:first-child{margin-top:0;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:rgba(255,255,255,.55);font-size:.83rem;font-weight:500;transition:all .18s;margin-bottom:2px;}
+.sb-link i{font-size:.9rem;width:18px;text-align:center;}
+.sb-link:hover{background:rgba(255,255,255,.08);color:#fff;}
+.sb-link.active{background:rgba(79,70,229,.35);color:#fff;font-weight:700;}
+.sb-link.danger:hover{background:rgba(225,29,72,.2);color:#FB7185;}
+.sb-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;}
+.sb-fn{font-size:.8rem;font-weight:600;color:#fff;} .sb-fr{font-size:.6rem;color:rgba(255,255,255,.4);}
+
+.navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px;z-index:100;box-shadow:var(--shadow);}
+.nb-crumb{font-size:.72rem;color:var(--txt4);} .nb-crumb .cur{color:var(--p);font-weight:600;}
+.nb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nb-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;}
+.nb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;}
+.nb-name{font-size:.82rem;font-weight:600;} .nb-role{font-size:.6rem;background:#FEF3C7;color:#D97706;border-radius:20px;padding:2px 8px;font-weight:700;}
+.btn-logout{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;color:var(--rose);cursor:pointer;}
+.btn-logout:hover{background:var(--rose-l);border-color:var(--rose);}
+
+.main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+.content{padding:28px;flex:1;}
+.ph{margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.ph h2{font-size:1.35rem;font-weight:800;letter-spacing:-.03em;}
+.ph .sub{font-size:.76rem;color:var(--txt4);margin-top:3px;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);}
+.sc-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:12px;}
+.sc-num{font-size:1.7rem;font-weight:800;font-family:'JetBrains Mono',monospace;line-height:1;margin-bottom:3px;}
+.sc-lbl{font-size:.71rem;color:var(--txt3);}
+
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.filter-btn{padding:7px 16px;border:1px solid var(--border);border-radius:9px;font-size:.79rem;font-weight:600;cursor:pointer;background:var(--white);color:var(--txt3);transition:all .18s;}
+.filter-btn:hover,.filter-btn.active{background:var(--pl);border-color:var(--pm);color:var(--p);}
+
+.page-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+.card-title{font-size:.9rem;font-weight:700;}
+
+.admin-table{width:100%;border-collapse:collapse;}
+.admin-table thead tr{background:var(--bg);}
+.admin-table th{padding:10px 16px;font-size:.67rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);white-space:nowrap;text-align:left;}
+.admin-table td{padding:12px 16px;font-size:.82rem;color:var(--txt2);border-bottom:1px solid var(--border);vertical-align:middle;}
+.admin-table tbody tr:last-child td{border-bottom:none;}
+.admin-table tbody tr:hover td{background:#FAFBFC;}
+
+.bdg{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:4px 10px;font-size:.69rem;font-weight:700;}
+.bdg.green{background:var(--green-l);color:var(--green);}
+.bdg.rose{background:var(--rose-l);color:var(--rose);}
+.bdg.amber{background:var(--amber-l);color:var(--amber);}
+.bdg.indigo{background:var(--pl);color:var(--p);}
+.bdg.gray{background:#F1F5F9;color:var(--txt4);}
+.bdg.teal{background:var(--tl);color:var(--t);}
+
+.btn-sm{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;font-size:.76rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--txt2);transition:all .18s;}
+.btn-sm:hover{background:var(--bg);}
+.btn-sm.primary{background:var(--p);color:#fff;border-color:var(--p);}
+.btn-sm.primary:hover{background:var(--pd);}
+.btn-sm.danger{color:var(--rose);border-color:var(--rose-l);}
+.btn-sm.danger:hover{background:var(--rose-l);}
+.alert{padding:12px 16px;border-radius:10px;font-size:.82rem;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.alert.success{background:var(--green-l);color:var(--green);border:1px solid #BBF7D0;}
+.alert.warning{background:var(--amber-l);color:var(--amber);border:1px solid #FDE68A;}
+.msg-preview{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt3);font-size:.79rem;}
+.empty-state{text-align:center;padding:60px 20px;color:var(--txt4);}
+.empty-state i{font-size:2.5rem;margin-bottom:12px;display:block;opacity:.3;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem">🅿</div>
+    <div><div class="sb-brand">Park<span>Ease</span></div><div style="font-size:.58rem;color:rgba(255,255,255,.35);">Admin Panel</div></div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Main</div>
+    <a th:href="@{/admin/dashboard}"   class="sb-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a th:href="@{/admin/users}"       class="sb-link"><i class="bi bi-people-fill"></i> Manage Users</a>
+    <a th:href="@{/admin/slots}"       class="sb-link"><i class="bi bi-grid-3x3-gap-fill"></i> Manage Slots</a>
+    <a th:href="@{/admin/bookings}"    class="sb-link"><i class="bi bi-calendar-check-fill"></i> Bookings</a>
+    <a th:href="@{/admin/payments}"    class="sb-link"><i class="bi bi-credit-card-fill"></i> Payments</a>
+    <div class="sb-sec">Support</div>
+    <a th:href="@{/admin/contact-messages}" class="sb-link active"><i class="bi bi-chat-left-text-fill"></i> Contact Messages</a>
+    <div class="sb-sec">Tools</div>
+    <a th:href="@{/admin/coupons}"     class="sb-link"><i class="bi bi-tag-fill"></i> Coupons</a>
+    <a th:href="@{/admin/reports}"     class="sb-link"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+    <div class="sb-sec">Account</div>
+    <a th:href="@{/admin/profile}"     class="sb-link"><i class="bi bi-person-circle"></i> Admin Profile</a>
+    <a th:href="@{/admin/logout}"      class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-av" th:text="${#strings.substring(admin.name,0,1).toUpperCase()}">A</div>
+    <div><div class="sb-fn" th:text="${admin.name}">Admin</div><div class="sb-fr">Administrator</div></div>
+  </div>
+</aside>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div>
+    <div style="font-size:.9rem;font-weight:700;"><i class="bi bi-chat-left-text-fill me-2" style="color:var(--p)"></i>Contact Messages</div>
+    <div class="nb-crumb">Admin › <span class="cur">Contact Messages</span></div>
+  </div>
+  <div class="nb-right">
+    <div class="nb-chip">
+      <div class="nb-av" th:text="${#strings.substring(admin.name,0,1).toUpperCase()}">A</div>
+      <span class="nb-name" th:text="${admin.name}">Admin</span>
+      <span class="nb-role">ADMIN</span>
+    </div>
+    <a th:href="@{/admin/logout}" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+</nav>
+
+<main class="main">
+<div class="content">
+
+  <!-- Flash messages -->
+  <div th:if="${success}" class="alert success"><i class="bi bi-check-circle-fill"></i> <span th:text="${success}"></span></div>
+  <div th:if="${warning}" class="alert warning"><i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${warning}"></span></div>
+
+  <div class="ph">
+    <div>
+      <h2><i class="bi bi-chat-left-text-fill me-2" style="color:var(--p)"></i>Contact Messages</h2>
+      <div class="sub">User support tickets &amp; inquiries</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="sc-icon" style="background:var(--pl);color:var(--p)"><i class="bi bi-envelope-fill"></i></div>
+      <div class="sc-num" th:text="${openCount}">0</div>
+      <div class="sc-lbl">Open Tickets</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-icon" style="background:var(--amber-l);color:var(--amber)"><i class="bi bi-hourglass-split"></i></div>
+      <div class="sc-num" th:text="${inProgressCount}">0</div>
+      <div class="sc-lbl">In Progress</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-icon" style="background:var(--green-l);color:var(--green)"><i class="bi bi-check-circle-fill"></i></div>
+      <div class="sc-num" th:text="${resolvedCount}">0</div>
+      <div class="sc-lbl">Resolved</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-icon" style="background:var(--rose-l);color:var(--rose)"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      <div class="sc-num" th:text="${urgentCount}">0</div>
+      <div class="sc-lbl">Urgent</div>
+    </div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <span style="font-size:.79rem;font-weight:600;color:var(--txt3);">Filter:</span>
+    <a th:href="@{/admin/contact-messages}" th:classappend="${filterStatus == null ? ' active' : ''}" class="filter-btn">All</a>
+    <a th:href="@{/admin/contact-messages(status='OPEN')}" th:classappend="${filterStatus == 'OPEN' ? ' active' : ''}" class="filter-btn">Open</a>
+    <a th:href="@{/admin/contact-messages(status='IN_PROGRESS')}" th:classappend="${filterStatus == 'IN_PROGRESS' ? ' active' : ''}" class="filter-btn">In Progress</a>
+    <a th:href="@{/admin/contact-messages(status='RESOLVED')}" th:classappend="${filterStatus == 'RESOLVED' ? ' active' : ''}" class="filter-btn">Resolved</a>
+    <a th:href="@{/admin/contact-messages(status='CLOSED')}" th:classappend="${filterStatus == 'CLOSED' ? ' active' : ''}" class="filter-btn">Closed</a>
+  </div>
+
+  <!-- TABLE -->
+  <div class="page-card">
+    <div class="card-hdr">
+      <div class="card-title"><i class="bi bi-table me-1"></i> All Messages</div>
+      <span style="font-size:.76rem;color:var(--txt4);" th:text="${messages.size()} + ' tickets'"></span>
+    </div>
+
+    <!-- Empty state -->
+    <div th:if="${#lists.isEmpty(messages)}" class="empty-state">
+      <i class="bi bi-chat-left-text"></i>
+      <div style="font-size:.9rem;font-weight:600;color:var(--txt3);">No messages yet</div>
+      <div style="font-size:.78rem;margin-top:4px;">Contact messages from users will appear here.</div>
+    </div>
+
+    <table th:if="${!#lists.isEmpty(messages)}" class="admin-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>From</th>
+          <th>Subject</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Received</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="msg : ${messages}">
+          <td class="mono" th:text="'#' + ${msg.id}">#1</td>
+          <td>
+            <div style="font-weight:600;font-size:.83rem;" th:text="${msg.name}">User</div>
+            <div style="font-size:.72rem;color:var(--txt4);" th:text="${msg.email}">email</div>
+          </td>
+          <td>
+            <div style="font-weight:600;font-size:.82rem;" th:text="${msg.subject}">Subject</div>
+            <div class="msg-preview" th:text="${msg.message}">preview…</div>
+          </td>
+          <td th:text="${msg.category != null ? msg.category : 'General'}">General</td>
+          <td>
+            <span th:if="${msg.priority == 'urgent'}"  class="bdg rose"><i class="bi bi-exclamation-triangle-fill"></i> URGENT</span>
+            <span th:if="${msg.priority == 'high'}"    class="bdg amber"><i class="bi bi-arrow-up-circle-fill"></i> HIGH</span>
+            <span th:if="${msg.priority == 'normal' or msg.priority == null}" class="bdg green"><i class="bi bi-dash-circle-fill"></i> NORMAL</span>
+          </td>
+          <td>
+            <span th:if="${msg.status == 'OPEN'}"        class="bdg indigo"><i class="bi bi-envelope-open-fill"></i> OPEN</span>
+            <span th:if="${msg.status == 'IN_PROGRESS'}" class="bdg amber"><i class="bi bi-hourglass-split"></i> IN PROGRESS</span>
+            <span th:if="${msg.status == 'RESOLVED'}"    class="bdg green"><i class="bi bi-check-circle-fill"></i> RESOLVED</span>
+            <span th:if="${msg.status == 'CLOSED'}"      class="bdg gray"><i class="bi bi-x-circle-fill"></i> CLOSED</span>
+          </td>
+          <td style="font-size:.78rem;color:var(--txt4);" th:text="${msg.createdAt != null ? #temporals.format(msg.createdAt,'dd MMM yy HH:mm') : '—'}">—</td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <a th:href="@{/admin/contact-messages/{id}(id=${msg.id})}" class="btn-sm primary">
+                <i class="bi bi-eye-fill"></i> View
+              </a>
+              <!-- Quick status update -->
+              <form th:action="@{/admin/contact-messages/{id}/status(id=${msg.id})}" method="post" style="display:inline;">
+                <input type="hidden" name="status" value="RESOLVED"/>
+                <button type="submit" class="btn-sm" th:if="${msg.status != 'RESOLVED'}"
+                        style="color:var(--green);border-color:#BBF7D0;">
+                  <i class="bi bi-check-circle"></i> Resolve
+                </button>
+              </form>
+              <!-- Delete -->
+              <form th:action="@{/admin/contact-messages/{id}/delete(id=${msg.id})}" method="post" style="display:inline;"
+                    onsubmit="return confirm('Delete ticket #' + this.dataset.id + '? This cannot be undone.');" th:data-id="${msg.id}">
+                <button type="submit" class="btn-sm danger"><i class="bi bi-trash3-fill"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+<footer style="background:var(--white);border-top:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;">
+  <div style="font-size:.76rem;color:var(--txt4);">&copy; 2026 <strong style="color:var(--p)">ParkEase</strong> · Admin Panel</div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:.64rem;color:var(--txt4);background:var(--bg);border:1px solid var(--border);padding:3px 9px;border-radius:6px;">v2.0</div>
+</footer>
+</main>
+</body>
+</html>

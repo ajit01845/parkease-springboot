@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ParkEase Admin – Ticket Detail</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+:root{
+  --p:#4F46E5;--pd:#3730A3;--pl:#EEF2FF;--pm:#C7D2FE;
+  --t:#0D9488;--tl:#CCFBF1;
+  --rose:#E11D48;--rose-l:#FFF1F2;
+  --amber:#D97706;--amber-l:#FFFBEB;
+  --green:#16A34A;--green-l:#F0FDF4;
+  --bg:#F8FAFC;--white:#fff;--border:#E2E8F0;
+  --txt:#0F172A;--txt2:#334155;--txt3:#64748B;--txt4:#94A3B8;
+  --dark:#0C0F1A;
+  --sb-w:260px;--nb-h:64px;--r:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px;}
+
+.sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--dark);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-gem{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:1.05rem;color:#fff;flex-shrink:0;}
+.sb-brand{font-size:1rem;font-weight:800;color:#fff;} .sb-brand span{color:var(--pm);}
+.sb-body{padding:14px 10px;flex:1;}
+.sb-sec{font-size:.58rem;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.14em;padding:0 12px;margin:16px 0 5px;}
+.sb-sec:first-child{margin-top:0;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:rgba(255,255,255,.55);font-size:.83rem;font-weight:500;transition:all .18s;margin-bottom:2px;}
+.sb-link i{font-size:.9rem;width:18px;text-align:center;}
+.sb-link:hover{background:rgba(255,255,255,.08);color:#fff;}
+.sb-link.active{background:rgba(79,70,229,.35);color:#fff;font-weight:700;}
+.sb-link.danger:hover{background:rgba(225,29,72,.2);color:#FB7185;}
+.sb-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;}
+.sb-fn{font-size:.8rem;font-weight:600;color:#fff;} .sb-fr{font-size:.6rem;color:rgba(255,255,255,.4);}
+
+.navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px;z-index:100;box-shadow:var(--shadow);}
+.nb-crumb{font-size:.72rem;color:var(--txt4);} .nb-crumb .cur{color:var(--p);font-weight:600;}
+.nb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nb-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;}
+.nb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;}
+.nb-name{font-size:.82rem;font-weight:600;} .nb-role{font-size:.6rem;background:#FEF3C7;color:#D97706;border-radius:20px;padding:2px 8px;font-weight:700;}
+.btn-logout{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;color:var(--rose);cursor:pointer;}
+.btn-logout:hover{background:var(--rose-l);border-color:var(--rose);}
+
+.main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+.content{padding:28px;flex:1;max-width:900px;}
+.ph{margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.ph h2{font-size:1.25rem;font-weight:800;letter-spacing:-.03em;}
+
+.detail-grid{display:grid;grid-template-columns:1fr 320px;gap:22px;}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);}
+.card-hdr{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);}
+.card-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.card-title{font-size:.9rem;font-weight:700;}
+.card-sub{font-size:.72rem;color:var(--txt4);margin-top:2px;}
+.card-body{padding:20px;}
+
+.info-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--border);}
+.info-row:last-child{border-bottom:none;}
+.info-label{font-size:.75rem;font-weight:700;color:var(--txt4);width:120px;flex-shrink:0;padding-top:2px;}
+.info-val{font-size:.83rem;color:var(--txt2);flex:1;}
+
+.msg-body{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:.86rem;color:var(--txt2);line-height:1.75;white-space:pre-wrap;margin-top:4px;}
+.reply-box{background:var(--tl);border:1px solid #99F6E4;border-radius:10px;padding:16px;margin-top:16px;}
+.reply-box .lbl{font-size:.73rem;font-weight:700;color:var(--t);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.reply-text{font-size:.84rem;color:#134E4A;line-height:1.7;white-space:pre-wrap;}
+
+.form-label{font-size:.8rem;font-weight:600;margin-bottom:5px;display:block;}
+.form-ctrl{border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;font-size:.875rem;font-family:'Inter',sans-serif;color:var(--txt);background:var(--white);width:100%;outline:none;transition:all .18s;margin-bottom:14px;}
+.form-ctrl:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+textarea.form-ctrl{resize:vertical;min-height:120px;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:10px;font-size:.83rem;font-weight:600;cursor:pointer;border:none;transition:all .18s;}
+.btn-primary{background:linear-gradient(135deg,var(--p),var(--t));color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.25);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(79,70,229,.35);}
+.btn-back{background:var(--white);border:1px solid var(--border);color:var(--txt3);}
+.btn-back:hover{background:var(--bg);}
+
+.bdg{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:4px 10px;font-size:.69rem;font-weight:700;}
+.bdg.green{background:var(--green-l);color:var(--green);}
+.bdg.rose{background:var(--rose-l);color:var(--rose);}
+.bdg.amber{background:var(--amber-l);color:var(--amber);}
+.bdg.indigo{background:var(--pl);color:var(--p);}
+.bdg.gray{background:#F1F5F9;color:var(--txt4);}
+.bdg.teal{background:var(--tl);color:var(--t);}
+
+.alert{padding:12px 16px;border-radius:10px;font-size:.82rem;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.alert.success{background:var(--green-l);color:var(--green);border:1px solid #BBF7D0;}
+.alert.warning{background:var(--amber-l);color:var(--amber);border:1px solid #FDE68A;}
+
+@media(max-width:860px){.detail-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem">🅿</div>
+    <div><div class="sb-brand">Park<span>Ease</span></div><div style="font-size:.58rem;color:rgba(255,255,255,.35);">Admin Panel</div></div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Main</div>
+    <a th:href="@{/admin/dashboard}"        class="sb-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a th:href="@{/admin/users}"            class="sb-link"><i class="bi bi-people-fill"></i> Manage Users</a>
+    <a th:href="@{/admin/slots}"            class="sb-link"><i class="bi bi-grid-3x3-gap-fill"></i> Manage Slots</a>
+    <a th:href="@{/admin/bookings}"         class="sb-link"><i class="bi bi-calendar-check-fill"></i> Bookings</a>
+    <a th:href="@{/admin/payments}"         class="sb-link"><i class="bi bi-credit-card-fill"></i> Payments</a>
+    <div class="sb-sec">Support</div>
+    <a th:href="@{/admin/contact-messages}" class="sb-link active"><i class="bi bi-chat-left-text-fill"></i> Contact Messages</a>
+    <div class="sb-sec">Tools</div>
+    <a th:href="@{/admin/coupons}"          class="sb-link"><i class="bi bi-tag-fill"></i> Coupons</a>
+    <a th:href="@{/admin/reports}"          class="sb-link"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+    <div class="sb-sec">Account</div>
+    <a th:href="@{/admin/profile}"          class="sb-link"><i class="bi bi-person-circle"></i> Admin Profile</a>
+    <a th:href="@{/admin/logout}"           class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-av" th:text="${#strings.substring(admin.name,0,1).toUpperCase()}">A</div>
+    <div><div class="sb-fn" th:text="${admin.name}">Admin</div><div class="sb-fr">Administrator</div></div>
+  </div>
+</aside>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div>
+    <div style="font-size:.9rem;font-weight:700;"><i class="bi bi-chat-left-text-fill me-2" style="color:var(--p)"></i>Ticket Detail</div>
+    <div class="nb-crumb">
+      Admin › <a th:href="@{/admin/contact-messages}" style="color:var(--txt4)">Contact Messages</a> ›
+      <span class="cur" th:text="'Ticket #' + ${msg.id}">Ticket #1</span>
+    </div>
+  </div>
+  <div class="nb-right">
+    <div class="nb-chip">
+      <div class="nb-av" th:text="${#strings.substring(admin.name,0,1).toUpperCase()}">A</div>
+      <span class="nb-name" th:text="${admin.name}">Admin</span>
+      <span class="nb-role">ADMIN</span>
+    </div>
+    <a th:href="@{/admin/logout}" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+</nav>
+
+<main class="main">
+<div class="content">
+
+  <!-- Flash messages -->
+  <div th:if="${success}" class="alert success"><i class="bi bi-check-circle-fill"></i> <span th:text="${success}"></span></div>
+  <div th:if="${warning}" class="alert warning"><i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${warning}"></span></div>
+
+  <div class="ph">
+    <div>
+      <h2>
+        <i class="bi bi-chat-left-text-fill me-2" style="color:var(--p)"></i>
+        Ticket <span th:text="'#' + ${msg.id}">#1</span>
+      </h2>
+      <div style="font-size:.76rem;color:var(--txt4);margin-top:3px;" th:text="${msg.subject}">Subject</div>
+    </div>
+    <a th:href="@{/admin/contact-messages}" class="btn btn-back"><i class="bi bi-arrow-left"></i> Back</a>
+  </div>
+
+  <div class="detail-grid">
+
+    <!-- LEFT: Message + Reply Form -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+
+      <!-- Message Card -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-icon" style="background:var(--pl);color:var(--p)"><i class="bi bi-envelope-fill"></i></div>
+          <div>
+            <div class="card-title" th:text="${msg.subject}">Subject</div>
+            <div class="card-sub" th:text="'From ' + ${msg.name} + ' · ' + (${msg.createdAt != null ? #temporals.format(msg.createdAt,'dd MMM yyyy HH:mm') : '—'})">From User</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="msg-body" th:text="${msg.message}">Message body here...</div>
+
+          <!-- Previous reply (if any) -->
+          <div th:if="${msg.adminReply != null}" class="reply-box" style="margin-top:16px;">
+            <div class="lbl"><i class="bi bi-reply-fill me-1"></i>Your Previous Reply
+              <span th:text="'· ' + (${msg.repliedAt != null ? #temporals.format(msg.repliedAt,'dd MMM HH:mm') : ''})" style="font-weight:400;text-transform:none;letter-spacing:0;"></span>
+            </div>
+            <div class="reply-text" th:text="${msg.adminReply}">Reply text</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reply Form -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-icon" style="background:var(--tl);color:var(--t)"><i class="bi bi-reply-fill"></i></div>
+          <div><div class="card-title">Reply to User</div><div class="card-sub">Sends an email to <span th:text="${msg.email}"></span></div></div>
+        </div>
+        <div class="card-body">
+          <form th:action="@{/admin/contact-messages/{id}/reply(id=${msg.id})}" method="post">
+            <label class="form-label">Your Reply</label>
+            <textarea name="adminReply" class="form-ctrl"
+                      placeholder="Write your reply here..."
+                      th:text="${msg.adminReply}"></textarea>
+
+            <label class="form-label">Update Status</label>
+            <select name="newStatus" class="form-ctrl">
+              <option value="OPEN"        th:selected="${msg.status == 'OPEN'}">Open</option>
+              <option value="IN_PROGRESS" th:selected="${msg.status == 'IN_PROGRESS'}">In Progress</option>
+              <option value="RESOLVED"    th:selected="${msg.status == 'RESOLVED'}">Resolved</option>
+              <option value="CLOSED"      th:selected="${msg.status == 'CLOSED'}">Closed</option>
+            </select>
+
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-send-fill"></i> Send Reply &amp; Update Status
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Ticket Info -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-icon" style="background:var(--green-l);color:var(--green)"><i class="bi bi-info-circle-fill"></i></div>
+          <div><div class="card-title">Ticket Info</div></div>
+        </div>
+        <div class="card-body">
+          <div class="info-row">
+            <div class="info-label">Ticket ID</div>
+            <div class="info-val" style="font-family:'JetBrains Mono',monospace;font-weight:700;" th:text="'#' + ${msg.id}">#1</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Status</div>
+            <div class="info-val">
+              <span th:if="${msg.status == 'OPEN'}"        class="bdg indigo">OPEN</span>
+              <span th:if="${msg.status == 'IN_PROGRESS'}" class="bdg amber">IN PROGRESS</span>
+              <span th:if="${msg.status == 'RESOLVED'}"    class="bdg green">RESOLVED</span>
+              <span th:if="${msg.status == 'CLOSED'}"      class="bdg gray">CLOSED</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Priority</div>
+            <div class="info-val">
+              <span th:if="${msg.priority == 'urgent'}" class="bdg rose">URGENT</span>
+              <span th:if="${msg.priority == 'high'}"   class="bdg amber">HIGH</span>
+              <span th:else=""                           class="bdg green">NORMAL</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Category</div>
+            <div class="info-val" th:text="${msg.category != null ? msg.category : 'General'}">General</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Booking ID</div>
+            <div class="info-val" style="font-family:'JetBrains Mono',monospace;" th:text="${msg.bookingId != null ? msg.bookingId : '—'}">—</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Received</div>
+            <div class="info-val" th:text="${msg.createdAt != null ? #temporals.format(msg.createdAt,'dd MMM yyyy HH:mm') : '—'}">—</div>
+          </div>
+          <div class="info-row" th:if="${msg.repliedAt != null}">
+            <div class="info-label">Last Reply</div>
+            <div class="info-val" th:text="${#temporals.format(msg.repliedAt,'dd MMM yyyy HH:mm')}">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sender Info -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-icon" style="background:var(--pl);color:var(--p)"><i class="bi bi-person-fill"></i></div>
+          <div><div class="card-title">Sender</div></div>
+        </div>
+        <div class="card-body">
+          <div class="info-row">
+            <div class="info-label">Name</div>
+            <div class="info-val" style="font-weight:600;" th:text="${msg.name}">Name</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Email</div>
+            <div class="info-val">
+              <a th:href="'mailto:' + ${msg.email}" style="color:var(--p);" th:text="${msg.email}">email</a>
+            </div>
+          </div>
+          <div class="info-row" th:if="${msg.phone != null}">
+            <div class="info-label">Phone</div>
+            <div class="info-val" th:text="${msg.phone}">—</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+<footer style="background:var(--white);border-top:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;">
+  <div style="font-size:.76rem;color:var(--txt4);">&copy; 2026 <strong style="color:var(--p)">ParkEase</strong> · Admin Panel</div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:.64rem;color:var(--txt4);background:var(--bg);border:1px solid var(--border);padding:3px 9px;border-radius:6px;">v2.0</div>
+</footer>
+</main>
+</body>
+</html>

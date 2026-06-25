@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ParkEase Admin – Admin Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+:root{
+  --p:#4F46E5;--pd:#3730A3;--pl:#EEF2FF;--pm:#C7D2FE;
+  --t:#0D9488;--tl:#CCFBF1;
+  --rose:#E11D48;--rose-l:#FFF1F2;
+  --amber:#D97706;--amber-l:#FFFBEB;
+  --green:#16A34A;--green-l:#F0FDF4;
+  --orange:#EA580C;--orange-l:#FFF7ED;
+  --bg:#F8FAFC;--white:#fff;--border:#E2E8F0;
+  --txt:#0F172A;--txt2:#334155;--txt3:#64748B;--txt4:#94A3B8;
+  --dark:#0C0F1A;
+  --sb-w:260px;--nb-h:64px;--r:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--dark);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-logo{height:var(--nb-h);padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-gem{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:1.05rem;color:#fff;flex-shrink:0;box-shadow:0 4px 12px rgba(79,70,229,.4);}
+.sb-brand{font-size:1rem;font-weight:800;color:#fff;letter-spacing:-.02em;} .sb-brand span{color:var(--pm);}
+.sb-admin-tag{font-size:.58rem;background:rgba(79,70,229,.3);color:var(--pm);border-radius:6px;padding:2px 7px;font-weight:700;letter-spacing:.06em;margin-top:2px;}
+.sb-body{padding:14px 10px;flex:1;}
+.sb-sec{font-size:.58rem;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.14em;padding:0 12px;margin:16px 0 5px;}
+.sb-sec:first-child{margin-top:0;}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:rgba(255,255,255,.55);font-size:.83rem;font-weight:500;transition:all .18s;margin-bottom:2px;}
+.sb-link i{font-size:.9rem;width:18px;text-align:center;flex-shrink:0;}
+.sb-link:hover{background:rgba(255,255,255,.08);color:#fff;}
+.sb-link.active{background:rgba(79,70,229,.35);color:#fff;font-weight:700;}
+.sb-link.active i{color:var(--pm);}
+.sb-link.danger:hover{background:rgba(225,29,72,.2);color:#FB7185;}
+.sb-badge{margin-left:auto;background:rgba(79,70,229,.5);color:var(--pm);font-size:.57rem;font-weight:700;padding:2px 7px;border-radius:20px;}
+.sb-badge.red{background:rgba(225,29,72,.4);color:#FCA5A5;}
+.sb-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;flex-shrink:0;}
+.sb-fn{font-size:.8rem;font-weight:600;color:#fff;} .sb-fr{font-size:.6rem;color:rgba(255,255,255,.4);}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:var(--sb-w);right:0;height:var(--nb-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px;z-index:100;box-shadow:var(--shadow);}
+.nb-title{font-size:.9rem;font-weight:700;color:var(--txt);}
+.nb-crumb{font-size:.72rem;color:var(--txt4);} .nb-crumb .cur{color:var(--p);font-weight:600;}
+.nb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nb-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:5px 14px 5px 5px;}
+.nb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;}
+.nb-name{font-size:.82rem;font-weight:600;color:var(--txt);}
+.nb-role{font-size:.6rem;background:#FEF3C7;color:#D97706;border-radius:20px;padding:2px 8px;font-weight:700;}
+.btn-logout{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;color:var(--rose);cursor:pointer;transition:all .18s;}
+.btn-logout:hover{background:var(--rose-l);border-color:var(--rose);}
+
+/* MAIN */
+.main{margin-left:var(--sb-w);padding-top:var(--nb-h);min-height:100vh;display:flex;flex-direction:column;}
+.content{padding:28px;flex:1;}
+
+/* COMMON COMPONENTS */
+.ph{margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.ph h2{font-size:1.35rem;font-weight:800;color:var(--txt);letter-spacing:-.03em;}
+.ph .sub{font-size:.76rem;color:var(--txt4);margin-top:3px;}
+.page-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:22px;}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+.card-title{font-size:.9rem;font-weight:700;color:var(--txt);}
+.card-sub{font-size:.72rem;color:var(--txt4);margin-top:2px;}
+.card-body{padding:20px;}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);border-top:3px solid;transition:all .2s;}
+.stat-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+.sc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+.sc-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;}
+.sc-tag{font-size:.67rem;font-weight:700;padding:3px 8px;border-radius:20px;}
+.sc-num{font-size:1.7rem;font-weight:800;color:var(--txt);font-family:'JetBrains Mono',monospace;line-height:1;margin-bottom:3px;}
+.sc-lbl{font-size:.71rem;color:var(--txt3);}
+
+/* TABLE */
+.admin-table{width:100%;border-collapse:collapse;}
+.admin-table thead tr{background:var(--bg);}
+.admin-table th{padding:10px 16px;font-size:.67rem;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);white-space:nowrap;text-align:left;}
+.admin-table td{padding:12px 16px;font-size:.82rem;color:var(--txt2);border-bottom:1px solid var(--border);vertical-align:middle;}
+.admin-table tbody tr:last-child td{border-bottom:none;}
+.admin-table tbody tr:hover td{background:#FAFBFC;}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.79rem;font-weight:600;}
+.bdg{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:4px 10px;font-size:.69rem;font-weight:700;}
+.bdg.green{background:var(--green-l);color:var(--green);}
+.bdg.rose{background:var(--rose-l);color:var(--rose);}
+.bdg.amber{background:var(--amber-l);color:var(--amber);}
+.bdg.indigo{background:var(--pl);color:var(--p);}
+.bdg.teal{background:var(--tl);color:var(--t);}
+.bdg.gray{background:#F1F5F9;color:var(--txt4);}
+
+/* FORM */
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:.75rem;font-weight:700;color:var(--txt2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;}
+.form-ctrl{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 13px;font-size:.87rem;font-family:'Inter',sans-serif;color:var(--txt);background:var(--bg);outline:none;transition:all .18s;}
+.form-ctrl:focus{border-color:var(--p);background:var(--white);box-shadow:0 0 0 3px rgba(79,70,229,.08);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+/* BUTTONS */
+.btn-p{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:.83rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(79,70,229,.3);transition:all .2s;}
+.btn-p:hover{transform:translateY(-1px);}
+.btn-t{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--t),#0F766E);color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:.83rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;}
+.btn-r{display:inline-flex;align-items:center;gap:6px;background:var(--rose-l);color:var(--rose);border:1px solid #FECACA;border-radius:8px;padding:7px 14px;font-size:.78rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .18s;}
+.btn-r:hover{background:var(--rose);color:#fff;}
+.btn-a{display:inline-flex;align-items:center;gap:6px;background:var(--amber-l);color:var(--amber);border:1px solid #FDE68A;border-radius:8px;padding:7px 14px;font-size:.78rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .18s;}
+.btn-a:hover{background:var(--amber);color:#fff;}
+.btn-g{display:inline-flex;align-items:center;gap:6px;background:var(--green-l);color:var(--green);border:1px solid #BBF7D0;border-radius:8px;padding:7px 14px;font-size:.78rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .18s;}
+.btn-g:hover{background:var(--green);color:#fff;}
+.btn-o{display:inline-flex;align-items:center;gap:6px;background:var(--white);color:var(--txt2);border:1.5px solid var(--border);border-radius:9px;padding:9px 18px;font-size:.83rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;}
+.btn-o:hover{border-color:var(--p);color:var(--p);background:var(--pl);}
+
+/* SEARCH BAR */
+.search-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.search-input-wrap{position:relative;}
+.search-input-wrap i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--txt4);font-size:.85rem;}
+.search-input{border:1.5px solid var(--border);border-radius:9px;padding:8px 13px 8px 33px;font-size:.83rem;font-family:'Inter',sans-serif;color:var(--txt);background:var(--white);outline:none;width:240px;transition:all .18s;}
+.search-input:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(79,70,229,.08);}
+
+/* ALERT */
+.alert{display:flex;align-items:center;gap:10px;border-radius:10px;padding:11px 15px;margin-bottom:18px;font-size:.81rem;font-weight:600;}
+.alert.success{background:var(--green-l);color:var(--green);border:1px solid #BBF7D0;}
+.alert.error{background:var(--rose-l);color:var(--rose);border:1px solid #FECACA;}
+.alert.warn{background:var(--amber-l);color:var(--amber);border:1px solid #FDE68A;}
+
+/* FOOTER */
+.footer{background:var(--white);border-top:1px solid var(--border);padding:12px 28px;display:flex;align-items:center;justify-content:space-between;}
+.footer-copy{font-size:.74rem;color:var(--txt4);} .footer-copy strong{color:var(--p);}
+.footer-v{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--txt4);background:var(--bg);border:1px solid var(--border);padding:2px 8px;border-radius:6px;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--white);border-radius:16px;width:480px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.2);border:1px solid var(--border);animation:slideUp .28s ease;}
+@keyframes slideUp{from{transform:translateY(26px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-hdr{background:linear-gradient(135deg,var(--p),var(--pd));padding:16px 22px;border-radius:16px 16px 0 0;display:flex;justify-content:space-between;align-items:center;}
+.modal-hdr h5{font-size:.95rem;font-weight:700;color:#fff;margin:0;}
+.modal-close{background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:7px;width:28px;height:28px;cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;}
+.modal-body{padding:22px;}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+
+@media(max-width:1200px){.stats-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:768px){:root{--sb-w:0px;}.sidebar{display:none;}.navbar{left:0;}.content{padding:16px;}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem">🅿</div>
+    <div><div class="sb-brand">Park<span>Ease</span></div><div class="sb-admin-tag">ADMIN PANEL</div></div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Main</div>
+    <a href="/admin/dashboard" class="sb-link "><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a href="/admin/users" class="sb-link "><i class="bi bi-people-fill"></i> Manage Users</a>
+    <a href="/admin/slots" class="sb-link "><i class="bi bi-grid-3x3-gap-fill"></i> Parking Slots</a>
+    <a href="/admin/bookings" class="sb-link "><i class="bi bi-card-list"></i> Bookings</a>
+    <a href="/admin/payments" class="sb-link "><i class="bi bi-credit-card-fill"></i> Payments</a>
+    <a href="/admin/reports" class="sb-link "><i class="bi bi-bar-chart-line-fill"></i> Reports</a>
+    <a href="/admin/profile" class="sb-link active"><i class="bi bi-person-gear-fill"></i> Admin Profile</a>
+    
+    <div class="sb-sec">System</div>
+    <a href="/admin/logout" class="sb-link danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-av" th:text="${#strings.substring(admin.name,0,1).toUpperCase()}">A</div>
+    <div><div class="sb-fn" th:text="${admin.name}">Admin</div><div class="sb-fr">Administrator</div></div>
+  </div>
+</aside>
+<nav class="navbar">
+  <div>
+    <div class="nb-title"><i class="bi bi-person-gear-fill me-2" style="color:var(--p)"></i>Admin Profile</div>
+    <div class="nb-crumb"><a href="/admin/dashboard" style="color:var(--txt4)">Admin</a> › <span class="cur">Profile</span></div>
+  </div>
+  <div class="nb-right">
+    <div class="nb-chip">
+      <div class="nb-av" th:text="${#strings.substring(admin.name,0,1).toUpperCase()}">A</div>
+      <span class="nb-name" th:text="${admin.name}">Admin</span>
+      <span class="nb-role">ADMIN</span>
+    </div>
+    <a href="/admin/logout" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+</nav>
+<main class="main">
+<div class="content">
+
+  <div class="ph">
+    <div><h2>👤 Admin Profile</h2><div class="sub">Manage your admin account details and password</div></div>
+  </div>
+
+  <div class="alert success" th:if="${success}"><i class="bi bi-check-circle-fill"></i><span th:text="${success}">Updated.</span></div>
+  <div class="alert error"   th:if="${error}"><i class="bi bi-exclamation-circle-fill"></i><span th:text="${error}">Error.</span></div>
+
+  <!-- ADMIN HERO -->
+  <div style="background:linear-gradient(135deg,#0C0F1A 0%,#1a1f35 50%,#0D9488 100%);border-radius:16px;padding:28px 32px;margin-bottom:22px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;position:relative;overflow:hidden;">
+    <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none;"></div>
+    <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--t));display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:#fff;border:3px solid rgba(255,255,255,.3);flex-shrink:0;" th:text="${#strings.substring(admin.name,0,2).toUpperCase()}">AD</div>
+    <div style="flex:1;">
+      <div style="font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:4px;" th:text="${admin.name}">Admin User</div>
+      <div style="font-size:.8rem;color:rgba(255,255,255,.6);margin-bottom:12px;" th:text="${admin.email}">admin@parkease.in</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 12px;font-size:.74rem;color:#fff;"><i class="bi bi-shield-lock-fill" style="color:#A5B4FC;"></i>ADMINISTRATOR</div>
+        <div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 12px;font-size:.74rem;color:#fff;"><i class="bi bi-check-circle-fill" style="color:#4ADE80;"></i>Active Account</div>
+        <div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 12px;font-size:.74rem;color:#fff;"><i class="bi bi-clock-fill" style="color:#FCD34D;"></i>Last Login: Today</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <!-- UPDATE INFO -->
+    <div class="page-card">
+      <div class="card-hdr"><div class="card-title"><i class="bi bi-person-fill me-2" style="color:var(--p)"></i>Update Profile</div></div>
+      <div class="card-body">
+        <form method="post" th:action="@{/admin/profile/update}">
+          <div class="form-group"><label class="form-label">Full Name *</label><input type="text" name="name" class="form-ctrl" th:value="${admin.name}" value="Admin User" required/></div>
+          <div class="form-group"><label class="form-label">Email Address *</label><input type="email" name="email" class="form-ctrl" th:value="${admin.email}" value="admin@parkease.in" required/></div>
+          <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" name="phone" class="form-ctrl" th:value="${admin.phone}" value="+91 98765 00001" placeholder="+91 XXXXX XXXXX"/></div>
+          <div class="form-group"><label class="form-label">Username</label><input type="text" name="username" class="form-ctrl" th:value="${admin.username}" value="admin" placeholder="Login username"/></div>
+          <button type="submit" class="btn-p" style="width:100%;justify-content:center;margin-top:4px;"><i class="bi bi-check-lg"></i>Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- CHANGE PASSWORD -->
+    <div class="page-card">
+      <div class="card-hdr"><div class="card-title"><i class="bi bi-key-fill me-2" style="color:var(--rose)"></i>Change Password</div></div>
+      <div class="card-body">
+        <div style="background:var(--rose-l);border:1px solid #FECACA;border-radius:9px;padding:10px 13px;font-size:.79rem;color:var(--rose);font-weight:600;display:flex;gap:8px;align-items:center;margin-bottom:16px;"><i class="bi bi-shield-lock-fill"></i>Use a strong password — min 8 characters.</div>
+        <form method="post" th:action="@{/admin/profile/change-password}">
+          <div class="form-group"><label class="form-label">Current Password *</label><input type="password" name="currentPassword" class="form-ctrl" placeholder="Enter current password" required/></div>
+          <div class="form-group"><label class="form-label">New Password *</label><input type="password" name="newPassword" id="newPwd" class="form-ctrl" placeholder="Min 8 characters" required oninput="strengthCheck(this.value)"/>
+            <div id="strengthBar" style="display:none;margin-top:7px;"><div style="height:5px;background:var(--border);border-radius:10px;overflow:hidden;"><div id="sFill" style="height:100%;border-radius:10px;width:0;transition:.3s;"></div></div><div id="sLabel" style="font-size:.68rem;margin-top:4px;font-weight:700;"></div></div>
+          </div>
+          <div class="form-group"><label class="form-label">Confirm Password *</label><input type="password" name="confirmPassword" id="cPwd" class="form-ctrl" placeholder="Repeat new password" required oninput="matchCheck()"/>
+            <div id="matchMsg" style="font-size:.7rem;margin-top:4px;display:none;font-weight:700;"></div>
+          </div>
+          <button type="submit" style="width:100%;background:var(--rose);color:#fff;border:none;border-radius:9px;padding:11px;font-size:.88rem;font-weight:700;font-family:Inter,sans-serif;cursor:pointer;justify-content:center;display:flex;align-items:center;gap:7px;margin-top:4px;"><i class="bi bi-lock-fill"></i>Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<script>
+function strengthCheck(v){
+  const bar=document.getElementById('strengthBar');if(!v){bar.style.display='none';return;}bar.style.display='block';
+  let s=0;if(v.length>=8)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
+  const lvl=[{w:'25%',c:'#E11D48',t:'⚠️ Weak'},{w:'50%',c:'#D97706',t:'🔶 Fair'},{w:'75%',c:'#16A34A',t:'✅ Good'},{w:'100%',c:'#0D9488',t:'💪 Strong'}][s-1]||{w:'10%',c:'#E11D48',t:'Too short'};
+  document.getElementById('sFill').style.cssText=`width:${lvl.w};background:${lvl.c}`;
+  const sl=document.getElementById('sLabel');sl.textContent=lvl.t;sl.style.color=lvl.c;
+}
+function matchCheck(){
+  const n=document.getElementById('newPwd').value,c=document.getElementById('cPwd').value,m=document.getElementById('matchMsg');
+  if(!c){m.style.display='none';return;}m.style.display='block';
+  if(n===c){m.textContent='✅ Passwords match';m.style.color='#16A34A';}
+  else{m.textContent='❌ Do not match';m.style.color='#E11D48';}
+}
+</script>
+
+</div>
+<footer class="footer">
+  <div class="footer-copy">&copy; 2026 <strong>ParkEase</strong> · Admin Panel · Designed by <strong>Ajit</strong></div>
+  <div class="footer-v">v1.0.0-admin</div>
+</footer>
+</main>
+</body>
+</html>

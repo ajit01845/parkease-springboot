@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ParkEase – Create Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+:root{
+  --p:#2563EB;--pd:#1D4ED8;--pl:#EFF6FF;
+  --teal:#0D9488;--teal-l:#F0FDFA;
+  --rose:#DC2626;--rose-l:#FEF2F2;
+  --green:#16A34A;--green-l:#F0FDF4;
+  --amber:#D97706;--amber-l:#FFFBEB;
+  --white:#FFFFFF;--border:#E2E8F0;--bg:#F8FAFC;
+  --txt:#0F172A;--txt2:#334155;--txt3:#64748B;--txt4:#94A3B8;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:'Sora',sans-serif;
+  min-height:100vh;display:flex;
+  background:#0B0F1A;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% 10%,rgba(37,99,235,.18) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 80%,rgba(13,148,136,.15) 0%,transparent 55%);
+}
+a{text-decoration:none;color:inherit;}
+
+/* ── LEFT HERO ── */
+.hero{
+  width:340px;flex-shrink:0;
+  background:linear-gradient(150deg,#0B1120 0%,#102040 55%,#0C2D45 100%);
+  padding:52px 40px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1.5' fill='%23ffffff' fill-opacity='0.03'/%3E%3C/svg%3E");
+}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+.orb-a{width:320px;height:320px;background:#2563EB;opacity:.15;top:-120px;right:-100px;}
+.orb-b{width:250px;height:250px;background:#0D9488;opacity:.12;bottom:-90px;left:-70px;}
+
+.hero-inner{position:relative;z-index:1;}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:44px;}
+.brand-icon{
+  width:48px;height:48px;border-radius:13px;
+  background:linear-gradient(135deg,#2563EB,#0D9488);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;box-shadow:0 8px 24px rgba(37,99,235,.45);
+}
+.brand-name{font-family:'DM Serif Display',serif;font-size:1.75rem;color:#fff;letter-spacing:-.02em;}
+.brand-name span{color:#7DD3FC;}
+
+.hero-title{font-family:'DM Serif Display',serif;font-size:1.9rem;color:#fff;line-height:1.28;margin-bottom:11px;}
+.hero-title em{color:#5EEAD4;font-style:italic;}
+.hero-desc{font-size:.8rem;color:rgba(255,255,255,.42);line-height:1.75;margin-bottom:30px;}
+
+.steps{display:flex;flex-direction:column;gap:10px;}
+.step-item{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);
+  border-radius:11px;padding:11px 14px;
+}
+.step-num{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.73rem;font-weight:800;color:#93C5FD;flex-shrink:0;
+}
+.step-t{font-size:.79rem;font-weight:700;color:#fff;margin-bottom:1px;}
+.step-s{font-size:.67rem;color:rgba(255,255,255,.35);}
+
+.hero-bottom{position:relative;z-index:1;}
+.trust-box{
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  border-radius:11px;padding:13px 15px;
+  font-size:.73rem;color:rgba(255,255,255,.45);line-height:1.6;text-align:center;
+  margin-top:28px;
+}
+
+/* ── RIGHT FORM ── */
+.form-side{
+  flex:1;background:var(--white);overflow-y:auto;
+  display:flex;justify-content:center;align-items:flex-start;
+  padding:44px 48px;
+}
+.form-wrap{width:100%;max-width:560px;}
+
+.form-hdr{margin-bottom:28px;}
+.form-hdr h2{font-size:1.55rem;font-weight:800;color:var(--txt);letter-spacing:-.03em;margin-bottom:5px;}
+.form-hdr p{font-size:.8rem;color:var(--txt4);}
+
+.alert{
+  padding:11px 14px;border-radius:10px;
+  font-size:.79rem;font-weight:600;
+  display:none;align-items:center;gap:9px;
+  margin-bottom:18px;
+}
+.alert.show{display:flex;}
+.alert-error{background:var(--rose-l);color:var(--rose);border:1.5px solid #FECADA;}
+
+/* FIELDS */
+.fl{display:block;font-size:.75rem;font-weight:700;color:var(--txt2);margin-bottom:6px;letter-spacing:.01em;}
+.req{color:var(--rose);}
+.field-wrap{position:relative;margin-bottom:14px;}
+.field-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--txt4);font-size:.88rem;pointer-events:none;transition:color .18s;}
+.field-wrap:focus-within .field-icon{color:var(--p);}
+.finput{
+  width:100%;border:1.5px solid var(--border);border-radius:10px;
+  padding:11px 14px 11px 38px;font-size:.875rem;
+  font-family:'Sora',sans-serif;color:var(--txt);
+  background:var(--bg);transition:all .18s;outline:none;
+}
+.finput:focus{border-color:var(--p);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.finput.pr{padding-right:44px;}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--txt4);font-size:.9rem;padding:4px;transition:color .18s;}
+.eye-btn:hover{color:var(--p);}
+.fhint{font-size:.7rem;color:var(--txt4);margin-top:-10px;margin-bottom:12px;}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+/* SECTION LABEL */
+.sec-label{
+  font-size:.67rem;font-weight:700;color:var(--txt4);
+  text-transform:uppercase;letter-spacing:.1em;
+  padding-bottom:10px;border-bottom:2px dashed var(--border);
+  margin-bottom:16px;display:flex;align-items:center;gap:7px;
+}
+
+/* VEHICLE TYPE */
+.vtype-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.vt-card{
+  flex:1;min-width:70px;
+  border:1.5px solid var(--border);border-radius:10px;
+  padding:10px 6px;text-align:center;cursor:pointer;
+  transition:all .18s;background:var(--bg);
+}
+.vt-card:hover{border-color:var(--p);background:var(--pl);}
+.vt-card.sel{border-color:var(--p);background:var(--pl);}
+.vt-ic{font-size:1.35rem;display:block;margin-bottom:3px;}
+.vt-lbl{font-size:.64rem;font-weight:700;color:var(--txt3);}
+.vt-card.sel .vt-lbl{color:var(--p);}
+
+/* PASSWORD STRENGTH */
+.pw-bars{display:flex;gap:5px;margin-top:-8px;margin-bottom:12px;}
+.pw-bar{flex:1;height:3px;border-radius:2px;background:var(--border);transition:background .3s;}
+.pw-bar.w{background:var(--rose);}
+.pw-bar.f{background:var(--amber);}
+.pw-bar.g{background:var(--green);}
+.pw-lbl{font-size:.68rem;color:var(--txt4);margin-top:-8px;margin-bottom:12px;}
+
+/* TERMS */
+.terms-box{
+  display:flex;align-items:flex-start;gap:10px;
+  background:var(--amber-l);border:1.5px solid #FDE68A;
+  border-radius:10px;padding:13px 14px;margin-bottom:20px;
+}
+.terms-box input{width:17px;height:17px;accent-color:var(--p);cursor:pointer;flex-shrink:0;margin-top:2px;}
+.terms-box label{font-size:.79rem;color:#78350F;line-height:1.5;cursor:pointer;}
+.terms-box label a{color:var(--p);font-weight:700;}
+
+/* BUTTONS */
+.btn-submit{
+  width:100%;border:none;border-radius:11px;padding:13px;
+  font-size:.92rem;font-weight:800;font-family:'Sora',sans-serif;
+  cursor:pointer;
+  background:linear-gradient(135deg,#2563EB,#0D9488);
+  color:#fff;transition:all .25s;
+  box-shadow:0 4px 18px rgba(37,99,235,.3);
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  margin-bottom:20px;
+}
+.btn-submit:hover{transform:translateY(-1px);box-shadow:0 7px 22px rgba(37,99,235,.4);}
+.btn-submit:active{transform:none;}
+
+.divider{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.div-line{flex:1;height:1px;background:var(--border);}
+.div-txt{font-size:.69rem;font-weight:600;color:var(--txt4);white-space:nowrap;}
+
+.btn-google{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:9px;
+  border:1.5px solid var(--border);border-radius:10px;padding:11px;
+  font-size:.82rem;font-weight:700;color:var(--txt2);
+  background:var(--white);cursor:pointer;transition:all .18s;
+  font-family:'Sora',sans-serif;margin-bottom:18px;
+}
+.btn-google:hover{border-color:var(--p);background:var(--pl);color:var(--p);}
+
+.login-row{text-align:center;font-size:.79rem;color:var(--txt4);}
+.login-row a{font-weight:700;color:var(--p);}
+.login-row a:hover{text-decoration:underline;}
+
+@media(max-width:820px){.hero{display:none;}.form-side{padding:32px 24px;}}
+@media(max-width:580px){.two-col{grid-template-columns:1fr;}.form-side{padding:24px 18px;}}
+</style>
+</head>
+<body>
+
+<!-- LEFT HERO -->
+<div class="hero">
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="hero-inner">
+    <div class="brand">
+      <div class="brand-icon">🅿</div>
+      <div class="brand-name">Park<span>Ease</span></div>
+    </div>
+    <h1 class="hero-title">Join ParkEase<br/><em>Today.</em></h1>
+    <p class="hero-desc">Create your free account in seconds and start booking parking slots instantly.</p>
+    <div class="steps">
+      <div class="step-item"><div class="step-num">1</div><div><div class="step-t">Personal Details</div><div class="step-s">Name, email &amp; password</div></div></div>
+      <div class="step-item"><div class="step-num">2</div><div><div class="step-t">Vehicle Info</div><div class="step-s">Register your vehicle</div></div></div>
+      <div class="step-item"><div class="step-num">3</div><div><div class="step-t">Start Booking!</div><div class="step-s">Instant slot reservations</div></div></div>
+    </div>
+  </div>
+  <div class="hero-bottom">
+    <div class="trust-box">🔒 Your data is encrypted &amp; never shared with third parties.</div>
+  </div>
+</div>
+
+<!-- RIGHT FORM -->
+<div class="form-side">
+  <div class="form-wrap">
+
+    <div class="form-hdr">
+      <h2>Create Account 🚀</h2>
+      <p>Fill in your details below to get started</p>
+    </div>
+
+    <!-- Error alert -->
+    <div class="alert alert-error" th:if="${error}" th:classappend="'show'" style="display:flex;">
+      <i class="bi bi-exclamation-circle-fill"></i>
+      <span th:text="${error}">Error</span>
+    </div>
+
+    <form method="post" th:action="@{/register}" id="regForm" novalidate>
+
+      <!-- ── PERSONAL DETAILS ── -->
+      <div class="sec-label">👤 Personal Details</div>
+
+      <div class="two-col">
+        <div>
+          <label class="fl">Full Name <span class="req">*</span></label>
+          <div class="field-wrap">
+            <i class="bi bi-person-fill field-icon"></i>
+            <input type="text" name="name" id="inpName" class="finput"
+                   placeholder="Ajit Kumar" required th:value="${name}"/>
+          </div>
+        </div>
+        <div>
+          <label class="fl">Mobile Number</label>
+          <div class="field-wrap">
+            <i class="bi bi-phone-fill field-icon"></i>
+            <input type="tel" name="mobile" class="finput" placeholder="+91 98765 43210"/>
+          </div>
+        </div>
+      </div>
+
+      <label class="fl">Email Address <span class="req">*</span></label>
+      <div class="field-wrap">
+        <i class="bi bi-envelope-fill field-icon"></i>
+        <input type="email" name="email" id="inpEmail" class="finput"
+               placeholder="you@example.com" required th:value="${email}"/>
+      </div>
+
+      <label class="fl">Password <span class="req">*</span></label>
+      <div class="field-wrap">
+        <i class="bi bi-lock-fill field-icon"></i>
+        <input type="password" name="password" id="inpPw" class="finput pr"
+               placeholder="Min 6 characters" required oninput="pwStr(this.value)"/>
+        <button type="button" class="eye-btn" onclick="togglePw('inpPw','ey1')">
+          <i class="bi bi-eye" id="ey1"></i>
+        </button>
+      </div>
+      <div class="pw-bars">
+        <div class="pw-bar" id="b1"></div>
+        <div class="pw-bar" id="b2"></div>
+        <div class="pw-bar" id="b3"></div>
+        <div class="pw-bar" id="b4"></div>
+      </div>
+      <div class="pw-lbl" id="pwLbl">Enter a password</div>
+
+      <label class="fl">Confirm Password <span class="req">*</span></label>
+      <div class="field-wrap">
+        <i class="bi bi-lock-fill field-icon"></i>
+        <input type="password" name="confirmPassword" id="inpCpw" class="finput pr"
+               placeholder="Re-enter password" required oninput="chkMatch()"/>
+        <button type="button" class="eye-btn" onclick="togglePw('inpCpw','ey2')">
+          <i class="bi bi-eye" id="ey2"></i>
+        </button>
+      </div>
+      <div class="fhint" id="matchHint"></div>
+
+      <!-- ── VEHICLE INFO ── -->
+      <div class="sec-label" style="margin-top:6px;">🚗 Vehicle Info <small style="text-transform:none;letter-spacing:0;color:var(--teal);font-weight:500;">(Optional)</small></div>
+
+      <label class="fl">Vehicle Number</label>
+      <div class="field-wrap">
+        <i class="bi bi-car-front-fill field-icon"></i>
+        <input type="text" name="vehicleNumber" class="finput"
+               placeholder="e.g. MH12AB1234"
+               style="text-transform:uppercase"
+               oninput="this.value=this.value.toUpperCase()"/>
+      </div>
+
+      <label class="fl">Vehicle Type</label>
+      <div class="vtype-row">
+        <div class="vt-card" onclick="selVType(this,'CAR')"><span class="vt-ic">🚗</span><span class="vt-lbl">Car</span></div>
+        <div class="vt-card" onclick="selVType(this,'BIKE')"><span class="vt-ic">🏍️</span><span class="vt-lbl">Bike</span></div>
+        <div class="vt-card" onclick="selVType(this,'SUV')"><span class="vt-ic">🚙</span><span class="vt-lbl">SUV</span></div>
+        <div class="vt-card" onclick="selVType(this,'EV')"><span class="vt-ic">⚡</span><span class="vt-lbl">EV</span></div>
+        <div class="vt-card" onclick="selVType(this,'TRUCK')"><span class="vt-ic">🚛</span><span class="vt-lbl">Truck</span></div>
+      </div>
+      <input type="hidden" name="vehicleType" id="vtInput"/>
+
+      <div class="two-col">
+        <div>
+          <label class="fl">Vehicle Model</label>
+          <div class="field-wrap">
+            <i class="bi bi-car-front field-icon"></i>
+            <input type="text" name="vehicleModel" class="finput" placeholder="e.g. Honda City"/>
+          </div>
+        </div>
+        <div>
+          <label class="fl">Vehicle Color</label>
+          <div class="field-wrap">
+            <i class="bi bi-palette-fill field-icon"></i>
+            <input type="text" name="vehicleColor" class="finput" placeholder="e.g. White"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- TERMS -->
+      <div class="terms-box">
+        <input type="checkbox" id="termsChk" required/>
+        <label for="termsChk">
+          I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+          I understand that parking payments are non-refundable once confirmed.
+        </label>
+      </div>
+
+      <button type="submit" class="btn-submit" onclick="return validate()">
+        <i class="bi bi-rocket-takeoff-fill"></i> Create My Account
+      </button>
+
+    </form>
+
+    <div class="divider">
+      <div class="div-line"></div>
+      <span class="div-txt">or register with</span>
+      <div class="div-line"></div>
+    </div>
+
+    <button type="button" class="btn-google" onclick="gInfo()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Continue with Google
+    </button>
+
+    <div id="gNotice" style="display:none;background:var(--amber-l);border:1px solid #FDE68A;border-radius:10px;padding:11px 13px;font-size:.74rem;color:#92400E;line-height:1.6;margin-bottom:16px;">
+      <i class="bi bi-info-circle-fill"></i>
+      Google Sign-In requires <code>google.client.id</code> in <code>application.properties</code>.
+    </div>
+
+    <div class="login-row">Already have an account? <a href="/login">Sign in →</a></div>
+
+  </div>
+</div>
+
+<script>
+function togglePw(id, ico) {
+  const i = document.getElementById(id);
+  const ic = document.getElementById(ico);
+  i.type = i.type === 'password' ? 'text' : 'password';
+  ic.className = i.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+
+function pwStr(v) {
+  let s = 0;
+  if (v.length >= 6) s++;
+  if (v.length >= 8) s++;
+  if (/[A-Z]/.test(v) && /[0-9]/.test(v)) s++;
+  if (/[^A-Za-z0-9]/.test(v)) s++;
+  const cls = s <= 1 ? 'w' : s <= 2 ? 'f' : 'g';
+  const lbls = ['Too short', 'Weak', 'Medium', 'Strong 💪'];
+  const cols = ['var(--rose)', 'var(--rose)', 'var(--amber)', 'var(--green)'];
+  ['b1','b2','b3','b4'].forEach((id,i) => {
+    document.getElementById(id).className = 'pw-bar' + (i < s ? ' ' + cls : '');
+  });
+  const lbl = document.getElementById('pwLbl');
+  lbl.textContent = v.length === 0 ? 'Enter a password' : lbls[s - 1] || 'Too short';
+  lbl.style.color = v.length === 0 ? 'var(--txt4)' : (cols[s - 1] || 'var(--rose)');
+}
+
+function chkMatch() {
+  const pw  = document.getElementById('inpPw').value;
+  const cpw = document.getElementById('inpCpw').value;
+  const h   = document.getElementById('matchHint');
+  if (!cpw) { h.textContent = ''; return; }
+  if (pw === cpw) { h.textContent = '✅ Passwords match'; h.style.color = 'var(--green)'; }
+  else            { h.textContent = '❌ Passwords do not match'; h.style.color = 'var(--rose)'; }
+}
+
+function selVType(el, val) {
+  document.querySelectorAll('.vt-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('vtInput').value = val;
+}
+
+function validate() {
+  const name  = document.getElementById('inpName').value.trim();
+  const email = document.getElementById('inpEmail').value.trim();
+  const pw    = document.getElementById('inpPw').value;
+  const cpw   = document.getElementById('inpCpw').value;
+  if (!name || !email) { alert('Please enter your name and email.'); return false; }
+  if (pw.length < 6) { alert('Password must be at least 6 characters.'); return false; }
+  if (pw !== cpw) { alert('Passwords do not match!'); return false; }
+  if (!document.getElementById('termsChk').checked) { alert('Please accept the Terms & Conditions.'); return false; }
+  return true;
+}
+
+function gInfo() {
+  const n = document.getElementById('gNotice');
+  n.style.display = n.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+</body>
+</html>

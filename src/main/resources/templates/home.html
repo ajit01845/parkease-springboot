@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ParkEase — Smart Parking Made Simple</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --navy:    #0A0E1A;
+  --navy2:   #111827;
+  --indigo:  #4F46E5;
+  --indigo2: #6366F1;
+  --amber:   #F59E0B;
+  --amber2:  #FCD34D;
+  --teal:    #14B8A6;
+  --rose:    #F43F5E;
+  --white:   #FFFFFF;
+  --offwhite:#F8F7F4;
+  --gray:    #6B7280;
+  --light:   #E5E7EB;
+  --card:    #FFFFFF;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--offwhite);
+  color: var(--navy);
+  overflow-x: hidden;
+}
+
+/* ─── NAVBAR ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+  padding: 0 5%;
+  height: 72px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(79,70,229,0.10);
+  box-shadow: 0 2px 24px rgba(10,14,26,0.07);
+  animation: slideDown 0.7s cubic-bezier(.22,1,.36,1) both;
+}
+
+@keyframes slideDown { from { transform: translateY(-100%); opacity:0; } to { transform: translateY(0); opacity:1; } }
+
+.nav-logo {
+  display: flex; align-items: center; gap: 11px; text-decoration: none;
+}
+.logo-icon {
+  width: 42px; height: 42px; border-radius: 13px;
+  background: linear-gradient(135deg, var(--indigo), var(--teal));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.25rem; color: #fff; font-weight: 900;
+  box-shadow: 0 4px 16px rgba(79,70,229,0.35);
+  transition: transform 0.3s;
+}
+.logo-icon:hover { transform: rotate(-8deg) scale(1.08); }
+.logo-text { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 800; color: var(--navy); }
+.logo-text span { color: var(--indigo); }
+
+.nav-links {
+  display: flex; align-items: center; gap: 6px; list-style: none;
+}
+.nav-links a {
+  text-decoration: none; color: var(--gray); font-size: 0.88rem; font-weight: 500;
+  padding: 7px 16px; border-radius: 30px;
+  transition: all 0.22s;
+  display: flex; align-items: center; gap: 6px;
+}
+.nav-links a:hover { color: var(--indigo); background: rgba(79,70,229,0.07); }
+.nav-links a.active { color: var(--indigo); background: rgba(79,70,229,0.10); font-weight: 700; }
+.nav-links .icon { font-size: 1rem; }
+
+.nav-cta {
+  display: flex; align-items: center; gap: 10px;
+}
+.btn-ghost {
+  padding: 9px 20px; border-radius: 30px; font-size: 0.87rem; font-weight: 600;
+  border: 1.5px solid var(--indigo); color: var(--indigo); background: transparent;
+  cursor: pointer; text-decoration: none; transition: all 0.22s;
+}
+.btn-ghost:hover { background: var(--indigo); color: #fff; }
+.btn-primary {
+  padding: 10px 22px; border-radius: 30px; font-size: 0.87rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--indigo), var(--teal));
+  color: #fff; border: none; cursor: pointer; text-decoration: none;
+  box-shadow: 0 4px 16px rgba(79,70,229,0.35);
+  transition: all 0.25s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,70,229,0.45); }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 100px 5% 60px;
+  position: relative; overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(135deg, #0A0E1A 0%, #1e1b4b 55%, #134E4A 100%);
+}
+
+/* Animated orbs */
+.orb {
+  position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.25;
+}
+.orb-1 { width: 500px; height: 500px; background: var(--indigo); top: -100px; right: -100px; animation: float1 8s ease-in-out infinite; }
+.orb-2 { width: 350px; height: 350px; background: var(--teal); bottom: -80px; left: 10%; animation: float2 6s ease-in-out infinite; }
+.orb-3 { width: 250px; height: 250px; background: var(--amber); top: 40%; left: 40%; animation: float3 7s ease-in-out infinite; }
+
+@keyframes float1 { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(-40px,30px) scale(1.05);} }
+@keyframes float2 { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(30px,-40px) scale(1.08);} }
+@keyframes float3 { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(-20px,20px) scale(0.95);} }
+
+/* Grid texture overlay */
+.hero-bg::after {
+  content:'';
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+.hero-content {
+  position: relative; z-index: 1;
+  max-width: 680px;
+  animation: heroFadeUp 0.9s cubic-bezier(.22,1,.36,1) 0.2s both;
+}
+
+@keyframes heroFadeUp { from{transform:translateY(50px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.20);
+  border-radius: 30px; padding: 6px 18px;
+  font-size: 0.75rem; font-weight: 700; color: var(--amber2);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.tag-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber2); animation: blink 1.5s infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 5.5vw, 4.5rem);
+  font-weight: 900; color: #fff;
+  line-height: 1.1; letter-spacing: -0.02em;
+  margin-bottom: 22px;
+}
+.hero-title span { color: var(--amber2); }
+
+.hero-desc {
+  font-size: 1.05rem; color: rgba(255,255,255,0.65);
+  line-height: 1.75; max-width: 540px; margin-bottom: 36px;
+  font-weight: 400;
+}
+
+.hero-btns {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+}
+.btn-hero {
+  padding: 14px 32px; border-radius: 40px; font-size: 1rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--amber), var(--amber2));
+  color: var(--navy); border: none; cursor: pointer; text-decoration: none;
+  box-shadow: 0 6px 24px rgba(245,158,11,0.45);
+  display: flex; align-items: center; gap: 8px;
+  transition: all 0.25s; font-family: 'DM Sans', sans-serif;
+}
+.btn-hero:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 12px 32px rgba(245,158,11,0.55); }
+.btn-hero-ghost {
+  padding: 14px 28px; border-radius: 40px; font-size: 1rem; font-weight: 600;
+  background: rgba(255,255,255,0.10); border: 1.5px solid rgba(255,255,255,0.25);
+  color: #fff; cursor: pointer; text-decoration: none;
+  display: flex; align-items: center; gap: 8px;
+  transition: all 0.22s; font-family: 'DM Sans', sans-serif;
+}
+.btn-hero-ghost:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.4); transform: translateY(-2px); }
+
+.hero-stats {
+  display: flex; gap: 36px; margin-top: 52px; padding-top: 32px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  flex-wrap: wrap;
+}
+.hero-stat-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.8rem; font-weight: 700; color: #fff; line-height: 1;
+}
+.hero-stat-label { font-size: 0.75rem; color: rgba(255,255,255,0.55); margin-top: 5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Floating card on hero right */
+.hero-right {
+  position: absolute; right: 5%; top: 50%; transform: translateY(-50%);
+  z-index: 1;
+  animation: heroCardFloat 1s cubic-bezier(.22,1,.36,1) 0.5s both;
+}
+
+@keyframes heroCardFloat { from{transform:translateY(-40%) translateX(60px);opacity:0;} to{transform:translateY(-50%) translateX(0);opacity:1;} }
+
+.slot-visual {
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 22px; padding: 28px; width: 290px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.sv-title { font-size: 0.7rem; font-weight: 700; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px; }
+.slots-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.slot {
+  aspect-ratio: 1; border-radius: 10px; border: 1.5px solid;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; font-weight: 700; font-family: 'Space Mono', monospace;
+  transition: all 0.2s;
+}
+.slot.free  { background: rgba(20,184,166,0.15); border-color: rgba(20,184,166,0.4); color: #2DD4BF; }
+.slot.occ   { background: rgba(244,63,94,0.12);  border-color: rgba(244,63,94,0.3);  color: #FB7185; }
+.slot.sel   {
+  background: linear-gradient(135deg,rgba(79,70,229,0.5),rgba(20,184,166,0.3));
+  border-color: var(--indigo2); color: #fff;
+  animation: selPulse 2s ease-in-out infinite;
+}
+@keyframes selPulse { 0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,.4);} 50%{box-shadow:0 0 0 6px rgba(99,102,241,0);} }
+
+.sv-price {
+  margin-top: 18px; background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3);
+  border-radius: 11px; padding: 12px 14px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.sv-price-label { font-size: 0.71rem; color: var(--amber2); font-weight: 600; }
+.sv-price-num { font-family: 'Space Mono', monospace; font-size: 1.1rem; font-weight: 700; color: var(--amber2); }
+.sv-book-btn {
+  width: 100%; margin-top: 14px; padding: 12px;
+  background: linear-gradient(135deg, var(--indigo), var(--teal));
+  border: none; border-radius: 12px; color: #fff; font-weight: 700; font-size: 0.9rem;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: all 0.22s;
+}
+.sv-book-btn:hover { transform: scale(1.02); }
+
+/* ─── SECTION COMMON ─── */
+section { padding: 90px 5%; }
+.section-label {
+  display: inline-block;
+  font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--indigo); background: rgba(79,70,229,0.09);
+  border: 1px solid rgba(79,70,229,0.18);
+  border-radius: 30px; padding: 5px 16px;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.9rem, 3.5vw, 2.9rem); font-weight: 800;
+  color: var(--navy); line-height: 1.2; letter-spacing: -0.02em;
+}
+.section-title span { color: var(--indigo); }
+.section-desc { font-size: 1rem; color: var(--gray); line-height: 1.7; max-width: 520px; margin-top: 12px; }
+
+/* ─── FEATURES ─── */
+.features { background: var(--white); }
+
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+  margin-top: 52px;
+}
+
+.feat-card {
+  padding: 32px 28px; border-radius: 20px;
+  background: var(--offwhite); border: 1.5px solid var(--light);
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+.feat-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 60%, rgba(79,70,229,0.04));
+  opacity: 0; transition: opacity 0.3s;
+}
+.feat-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(10,14,26,0.10); border-color: rgba(79,70,229,0.25); }
+.feat-card:hover::before { opacity: 1; }
+
+.feat-icon {
+  width: 54px; height: 54px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; margin-bottom: 20px;
+  position: relative; z-index: 1;
+}
+.fi-blue   { background: linear-gradient(135deg, #EEF2FF, #E0E7FF); color: var(--indigo); }
+.fi-teal   { background: linear-gradient(135deg, #F0FDFA, #CCFBF1); color: var(--teal); }
+.fi-amber  { background: linear-gradient(135deg, #FFFBEB, #FEF3C7); color: var(--amber); }
+.fi-rose   { background: linear-gradient(135deg, #FFF1F2, #FFE4E6); color: var(--rose); }
+.fi-purple { background: linear-gradient(135deg, #F5F3FF, #EDE9FE); color: #7C3AED; }
+.fi-green  { background: linear-gradient(135deg, #F0FDF4, #DCFCE7); color: #16A34A; }
+
+.feat-title { font-size: 1.05rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.feat-desc  { font-size: 0.88rem; color: var(--gray); line-height: 1.65; }
+
+/* ─── HOW IT WORKS ─── */
+.how { background: var(--offwhite); }
+.how-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+
+.steps {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 56px;
+  position: relative;
+}
+.steps::before {
+  content: ''; position: absolute; top: 36px; left: 10%; right: 10%;
+  height: 2px; background: linear-gradient(90deg, var(--indigo), var(--teal));
+  z-index: 0; opacity: 0.25;
+}
+.step {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 0 20px; position: relative; z-index: 1;
+}
+.step-num {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--white); border: 2.5px solid var(--light);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem; font-weight: 900; color: var(--indigo);
+  box-shadow: 0 4px 20px rgba(79,70,229,0.12);
+  margin-bottom: 20px; transition: all 0.3s;
+}
+.step:hover .step-num { background: linear-gradient(135deg, var(--indigo), var(--teal)); color: #fff; border-color: transparent; transform: scale(1.1); }
+.step-icon { font-size: 1.2rem; margin-bottom: 14px; }
+.step-title { font-size: 0.95rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.step-desc  { font-size: 0.82rem; color: var(--gray); line-height: 1.6; }
+
+/* ─── STATS BANNER ─── */
+.stats-banner {
+  background: linear-gradient(135deg, var(--navy) 0%, #1e1b4b 50%, #134E4A 100%);
+  padding: 72px 5%;
+  position: relative; overflow: hidden;
+}
+.stats-banner::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.stats-inner { position: relative; z-index: 1; display: flex; gap: 0; flex-wrap: wrap; }
+.stat-item {
+  flex: 1; min-width: 160px;
+  text-align: center; padding: 24px 20px;
+  border-right: 1px solid rgba(255,255,255,0.08);
+  transition: transform 0.3s;
+}
+.stat-item:last-child { border-right: none; }
+.stat-item:hover { transform: translateY(-4px); }
+.stat-n {
+  font-family: 'Space Mono', monospace;
+  font-size: 2.4rem; font-weight: 700; color: var(--amber2);
+  line-height: 1;
+}
+.stat-l { font-size: 0.82rem; color: rgba(255,255,255,0.55); margin-top: 8px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ─── PRICING ─── */
+.pricing { background: var(--white); }
+.pricing-header { text-align: center; }
+.pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 52px; }
+
+.price-card {
+  border-radius: 22px; padding: 36px 28px;
+  background: var(--offwhite); border: 1.5px solid var(--light);
+  transition: all 0.3s; position: relative;
+}
+.price-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(10,14,26,0.10); }
+.price-card.popular {
+  background: linear-gradient(135deg, var(--navy) 0%, #1e1b4b 100%);
+  border-color: var(--indigo);
+  box-shadow: 0 12px 50px rgba(79,70,229,0.35);
+}
+.popular-badge {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--amber), var(--amber2));
+  color: var(--navy); font-size: 0.7rem; font-weight: 800;
+  padding: 5px 18px; border-radius: 20px; white-space: nowrap;
+  letter-spacing: 0.05em;
+}
+.pc-icon { font-size: 1.8rem; margin-bottom: 14px; }
+.pc-name { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gray); margin-bottom: 8px; }
+.price-card.popular .pc-name { color: rgba(255,255,255,0.55); }
+.pc-price {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.6rem; font-weight: 900; color: var(--navy); line-height: 1;
+}
+.price-card.popular .pc-price { color: var(--amber2); }
+.pc-price small { font-size: 1rem; font-family: 'DM Sans', sans-serif; font-weight: 500; color: var(--gray); }
+.price-card.popular .pc-price small { color: rgba(255,255,255,0.45); }
+.pc-period { font-size: 0.78rem; color: var(--gray); margin: 6px 0 22px; }
+.price-card.popular .pc-period { color: rgba(255,255,255,0.5); }
+.pc-feats { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+.pc-feats li { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--navy2); font-weight: 500; }
+.price-card.popular .pc-feats li { color: rgba(255,255,255,0.85); }
+.pc-check { width: 20px; height: 20px; border-radius: 50%; background: rgba(20,184,166,0.15); color: var(--teal); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; flex-shrink: 0; }
+.btn-plan {
+  width: 100%; padding: 13px; border-radius: 13px; font-size: 0.92rem; font-weight: 700;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: all 0.22s; border: none;
+}
+.btn-plan-outline {
+  background: transparent; border: 1.5px solid var(--indigo); color: var(--indigo);
+}
+.btn-plan-outline:hover { background: var(--indigo); color: #fff; }
+.btn-plan-fill {
+  background: linear-gradient(135deg, var(--amber), var(--amber2));
+  color: var(--navy); box-shadow: 0 6px 20px rgba(245,158,11,0.4);
+}
+.btn-plan-fill:hover { transform: scale(1.02); box-shadow: 0 10px 28px rgba(245,158,11,0.5); }
+
+/* ─── TESTIMONIALS ─── */
+.testimonials { background: var(--offwhite); }
+.test-header { text-align: center; }
+.test-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; margin-top: 50px; }
+.test-card {
+  background: var(--white); border: 1.5px solid var(--light);
+  border-radius: 18px; padding: 28px;
+  transition: all 0.3s;
+}
+.test-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(10,14,26,0.09); border-color: rgba(79,70,229,0.2); }
+.stars { color: var(--amber); font-size: 0.85rem; margin-bottom: 14px; letter-spacing: 3px; }
+.test-quote { font-size: 0.92rem; color: var(--navy2); line-height: 1.7; font-weight: 400; margin-bottom: 20px; font-style: italic; }
+.test-author { display: flex; align-items: center; gap: 12px; }
+.test-av {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.85rem; color: #fff;
+  flex-shrink: 0;
+}
+.test-name { font-size: 0.85rem; font-weight: 700; color: var(--navy); }
+.test-role { font-size: 0.72rem; color: var(--gray); }
+
+/* ─── CTA SECTION ─── */
+.cta-section {
+  background: linear-gradient(135deg, var(--navy) 0%, #1e1b4b 50%, #0C3D3A 100%);
+  padding: 100px 5%; text-align: center; position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(79,70,229,0.2) 0%, transparent 70%);
+}
+.cta-inner { position: relative; z-index: 1; }
+.cta-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 4vw, 3.5rem); font-weight: 900; color: #fff;
+  line-height: 1.15; margin-bottom: 18px; letter-spacing: -0.02em;
+}
+.cta-title span { color: var(--amber2); }
+.cta-desc { font-size: 1rem; color: rgba(255,255,255,0.60); max-width: 480px; margin: 0 auto 36px; line-height: 1.7; }
+.cta-btns { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--navy); padding: 60px 5% 30px;
+  color: rgba(255,255,255,0.55);
+}
+.footer-grid {
+  display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr; gap: 40px;
+  padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.footer-brand .logo-text { color: #fff; }
+.footer-brand .logo-text span { color: var(--amber2); }
+.footer-tagline { font-size: 0.82rem; margin-top: 12px; line-height: 1.7; max-width: 260px; }
+.footer-col-title {
+  font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.10em;
+  color: rgba(255,255,255,0.8); margin-bottom: 18px;
+}
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-links a { font-size: 0.85rem; color: rgba(255,255,255,0.5); text-decoration: none; transition: color 0.2s; display: flex; align-items: center; gap: 7px; }
+.footer-links a:hover { color: var(--amber2); }
+.footer-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 24px; flex-wrap: wrap; gap: 12px;
+}
+.footer-copy { font-size: 0.78rem; }
+.footer-copy strong { color: var(--amber2); }
+.footer-ver { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); padding: 3px 10px; border-radius: 6px; }
+
+/* ─── SCROLL ANIMATIONS ─── */
+.reveal {
+  opacity: 0; transform: translateY(32px);
+  transition: opacity 0.7s cubic-bezier(.22,1,.36,1), transform 0.7s cubic-bezier(.22,1,.36,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ─── HAMBURGER (MOBILE) ─── */
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 6px; }
+.hamburger span { width: 24px; height: 2px; background: var(--navy); border-radius: 2px; transition: all 0.3s; }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width: 1024px) {
+  .hero-right { display: none; }
+  .features-grid { grid-template-columns: repeat(2,1fr); }
+  .steps { grid-template-columns: repeat(2,1fr); gap: 30px; }
+  .steps::before { display: none; }
+  .pricing-grid { grid-template-columns: 1fr 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width: 768px) {
+  .nav-links, .nav-cta { display: none; }
+  .hamburger { display: flex; }
+  .hero { padding: 110px 5% 60px; }
+  .features-grid, .steps, .pricing-grid, .test-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .stats-inner { flex-direction: column; }
+  .stat-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav>
+  <a href="/" class="nav-logo">
+    <div class="logo-icon">🅿</div>
+    <div class="logo-text">Park<span>Ease</span></div>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#home" class="active"><span class="icon">🏠</span> Home</a></li>
+    <li><a href="#features"><span class="icon">✨</span> Features</a></li>
+    <li><a href="#how-it-works"><span class="icon">🔄</span> How It Works</a></li>
+    <li><a href="#pricing"><span class="icon">💳</span> Pricing</a></li>
+    <li><a href="#contact"><span class="icon">📞</span> Contact</a></li>
+  </ul>
+
+  <div class="nav-cta">
+    <a href="/login" class="btn-ghost">Sign In</a>
+    <a href="/register" class="btn-primary">🚀 Get Started</a>
+  </div>
+
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" id="home">
+  <div class="hero-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-tag">
+      <span class="tag-dot"></span>
+      Smart Parking Platform
+    </div>
+
+    <h1 class="hero-title">
+      Find & Book<br/> Parking in<br/>
+      <span>Seconds, Not</span><br/>Minutes.
+    </h1>
+
+    <p class="hero-desc">
+      ParkEase transforms how you park in the city. Real-time slot availability, seamless booking, and effortless payment — all in one beautiful app.
+    </p>
+
+    <div class="hero-btns">
+      <a href="/book-parking" class="btn-hero">🅿 Book a Slot Now</a>
+      <a href="#how-it-works" class="btn-hero-ghost">▶ See How It Works</a>
+    </div>
+
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">12,000+</div>
+        <div class="hero-stat-label">Slots Available</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">98%</div>
+        <div class="hero-stat-label">Satisfaction Rate</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">3 min</div>
+        <div class="hero-stat-label">Avg Booking Time</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating parking card -->
+  <div class="hero-right">
+    <div class="slot-visual">
+      <div class="sv-title">🗺 Live Slot View — Zone A</div>
+      <div class="slots-grid">
+        <div class="slot sel">⭐ S4</div>
+        <div class="slot free">🅿 S1</div>
+        <div class="slot occ">✕ S2</div>
+        <div class="slot free">🅿 S3</div>
+        <div class="slot occ">✕ S5</div>
+        <div class="slot free">🅿 S6</div>
+        <div class="slot free">🅿 S7</div>
+        <div class="slot occ">✕ S8</div>
+        <div class="slot free">🅿 S9</div>
+        <div class="slot free">🅿 S10</div>
+        <div class="slot free">🅿 S11</div>
+        <div class="slot occ">✕ S12</div>
+      </div>
+      <div class="sv-price">
+        <span class="sv-price-label">⚡ Current Rate</span>
+        <span class="sv-price-num">₹40/hr</span>
+      </div>
+      <button class="sv-book-btn">Book This Slot →</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ FEATURES ═══ -->
+<section class="features" id="features">
+  <div class="section-label">Why ParkEase?</div>
+  <h2 class="section-title">Everything you need,<br/><span>nothing you don't.</span></h2>
+  <p class="section-desc">Built for drivers who value their time. Simple, fast, and reliable parking management at your fingertips.</p>
+
+  <div class="features-grid">
+    <div class="feat-card reveal">
+      <div class="feat-icon fi-blue">🗺️</div>
+      <div class="feat-title">Live Slot Availability</div>
+      <div class="feat-desc">See open parking slots in real time across all zones. No more guessing, no more circling — just park.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-1">
+      <div class="feat-icon fi-teal">⚡</div>
+      <div class="feat-title">Instant Booking</div>
+      <div class="feat-desc">Reserve your spot in under 60 seconds. Pick a slot, choose your duration, confirm — done.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-2">
+      <div class="feat-icon fi-amber">💳</div>
+      <div class="feat-title">Seamless Payment</div>
+      <div class="feat-desc">Pay via UPI, card, or wallet. Automatic receipts sent to your phone. No cash, no hassle.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-3">
+      <div class="feat-icon fi-rose">🔔</div>
+      <div class="feat-title">Smart Alerts</div>
+      <div class="feat-desc">Get notified when your time is about to expire or when rates change. Stay in control always.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-1">
+      <div class="feat-icon fi-purple">🎫</div>
+      <div class="feat-title">Monthly Passes</div>
+      <div class="feat-desc">Regular parker? Save big with monthly passes that give you unlimited access to your chosen zone.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-2">
+      <div class="feat-icon fi-green">🛡️</div>
+      <div class="feat-title">Secure & Safe</div>
+      <div class="feat-desc">CCTV-monitored zones, encrypted payments, and verified slot assignments keep you and your vehicle safe.</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section class="how" id="how-it-works">
+  <div class="how-header">
+    <div>
+      <div class="section-label">Simple Process</div>
+      <h2 class="section-title">Parked in<br/><span>4 easy steps.</span></h2>
+    </div>
+    <p class="section-desc" style="margin-top:0;">From finding a spot to driving in — the whole flow is designed to take less than 3 minutes.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div class="step-icon">🔍</div>
+      <div class="step-title">Search Location</div>
+      <div class="step-desc">Enter your destination or use GPS to find parking zones near you instantly.</div>
+    </div>
+    <div class="step reveal reveal-delay-1">
+      <div class="step-num">02</div>
+      <div class="step-icon">🅿️</div>
+      <div class="step-title">Choose a Slot</div>
+      <div class="step-desc">Browse live availability on the map and pick the slot that fits your needs best.</div>
+    </div>
+    <div class="step reveal reveal-delay-2">
+      <div class="step-num">03</div>
+      <div class="step-icon">💰</div>
+      <div class="step-title">Pay Securely</div>
+      <div class="step-desc">Complete payment via UPI or card. Get a booking confirmation on your phone right away.</div>
+    </div>
+    <div class="step reveal reveal-delay-3">
+      <div class="step-num">04</div>
+      <div class="step-icon">🚗</div>
+      <div class="step-title">Drive In & Park</div>
+      <div class="step-desc">Show your digital pass at the gate. Walk to your reserved spot — it's yours.</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ STATS BANNER ═══ -->
+<div class="stats-banner">
+  <div class="stats-inner">
+    <div class="stat-item reveal">
+      <div class="stat-n">50,000+</div>
+      <div class="stat-l">Happy Drivers</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-1">
+      <div class="stat-n">200+</div>
+      <div class="stat-l">Parking Zones</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-2">
+      <div class="stat-n">12,000+</div>
+      <div class="stat-l">Total Slots</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-3">
+      <div class="stat-n">₹4 Cr+</div>
+      <div class="stat-l">Saved by Users</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-4">
+      <div class="stat-n">4.9 ★</div>
+      <div class="stat-l">App Rating</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══ PRICING ═══ -->
+<section class="pricing" id="pricing">
+  <div class="pricing-header">
+    <div class="section-label">Pricing Plans</div>
+    <h2 class="section-title">Simple, <span>transparent pricing.</span></h2>
+    <p class="section-desc" style="margin: 12px auto 0; text-align:center;">No hidden charges. Pay only for what you use. Upgrade or cancel anytime.</p>
+  </div>
+
+  <div class="pricing-grid">
+    <!-- Basic -->
+    <div class="price-card reveal">
+      <div class="pc-icon">🚗</div>
+      <div class="pc-name">Casual</div>
+      <div class="pc-price">₹40 <small>/ hr</small></div>
+      <div class="pc-period">Pay per use · No commitment</div>
+      <ul class="pc-feats">
+        <li><span class="pc-check">✓</span> Real-time slot availability</li>
+        <li><span class="pc-check">✓</span> Instant digital booking</li>
+        <li><span class="pc-check">✓</span> UPI & card payment</li>
+        <li><span class="pc-check">✓</span> Booking history access</li>
+      </ul>
+      <button class="btn-plan btn-plan-outline">Start Parking</button>
+    </div>
+
+    <!-- Popular -->
+    <div class="price-card popular reveal reveal-delay-1">
+      <div class="popular-badge">⭐ MOST POPULAR</div>
+      <div class="pc-icon">🏆</div>
+      <div class="pc-name">Monthly Pass</div>
+      <div class="pc-price">₹999 <small>/ mo</small></div>
+      <div class="pc-period">Unlimited access · Single zone</div>
+      <ul class="pc-feats">
+        <li><span class="pc-check" style="background:rgba(20,184,166,0.2);color:#2DD4BF">✓</span> Everything in Casual</li>
+        <li><span class="pc-check" style="background:rgba(20,184,166,0.2);color:#2DD4BF">✓</span> Unlimited parking hours</li>
+        <li><span class="pc-check" style="background:rgba(20,184,166,0.2);color:#2DD4BF">✓</span> Priority slot reservation</li>
+        <li><span class="pc-check" style="background:rgba(20,184,166,0.2);color:#2DD4BF">✓</span> Save up to ₹600/month</li>
+        <li><span class="pc-check" style="background:rgba(20,184,166,0.2);color:#2DD4BF">✓</span> Auto-renewal option</li>
+      </ul>
+      <button class="btn-plan btn-plan-fill">Get Monthly Pass</button>
+    </div>
+
+    <!-- Business -->
+    <div class="price-card reveal reveal-delay-2">
+      <div class="pc-icon">🏢</div>
+      <div class="pc-name">Business</div>
+      <div class="pc-price">₹2,499 <small>/ mo</small></div>
+      <div class="pc-period">Multi-vehicle · All zones</div>
+      <ul class="pc-feats">
+        <li><span class="pc-check">✓</span> Everything in Monthly</li>
+        <li><span class="pc-check">✓</span> Up to 5 vehicles</li>
+        <li><span class="pc-check">✓</span> Access to all zones</li>
+        <li><span class="pc-check">✓</span> Monthly billing & invoices</li>
+        <li><span class="pc-check">✓</span> Dedicated account support</li>
+      </ul>
+      <button class="btn-plan btn-plan-outline">Contact Sales</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section class="testimonials">
+  <div class="test-header">
+    <div class="section-label">What People Say</div>
+    <h2 class="section-title">Loved by <span>thousands of drivers.</span></h2>
+  </div>
+
+  <div class="test-grid">
+    <div class="test-card reveal">
+      <div class="stars">★★★★★</div>
+      <div class="test-quote">"ParkEase saved me so much time! I used to waste 20 minutes looking for parking. Now I just open the app and my spot is ready. Absolutely brilliant."</div>
+      <div class="test-author">
+        <div class="test-av" style="background: linear-gradient(135deg,#4F46E5,#818CF8)">RK</div>
+        <div>
+          <div class="test-name">Rahul Kumar</div>
+          <div class="test-role">Daily Commuter, Pune</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="test-card reveal reveal-delay-1">
+      <div class="stars">★★★★★</div>
+      <div class="test-quote">"The monthly pass is a game-changer. I park every day and I'm saving almost ₹600 a month. The app is super clean and always works perfectly."</div>
+      <div class="test-author">
+        <div class="test-av" style="background: linear-gradient(135deg,#14B8A6,#2DD4BF)">PS</div>
+        <div>
+          <div class="test-name">Priya Sharma</div>
+          <div class="test-role">Software Engineer, Mumbai</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="test-card reveal reveal-delay-2">
+      <div class="stars">★★★★★</div>
+      <div class="test-quote">"I manage 3 vehicles for my business and ParkEase's business plan handles it all effortlessly. Invoicing is automatic. My CA loves it too!"</div>
+      <div class="test-author">
+        <div class="test-av" style="background: linear-gradient(135deg,#F59E0B,#FCD34D)">AM</div>
+        <div>
+          <div class="test-name">Ajit Mehta</div>
+          <div class="test-role">Business Owner, Nagpur</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ CTA ═══ -->
+<section class="cta-section" id="contact">
+  <div class="cta-inner">
+    <div class="section-label" style="color:var(--amber2);background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.3);">Ready to Park Smarter?</div>
+    <h2 class="cta-title">Stop wasting time.<br/><span>Start parking smart.</span></h2>
+    <p class="cta-desc">Join 50,000+ drivers who've made ParkEase their go-to parking solution. Sign up free in under 2 minutes.</p>
+    <div class="cta-btns">
+      <a href="/register" class="btn-hero" style="font-size:0.95rem">🚀 Create Free Account</a>
+      <a href="/user/parking-location" class="btn-hero-ghost" style="font-size:0.95rem">📍 View Parking Map</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="/" class="nav-logo" style="text-decoration:none">
+        <div class="logo-icon">🅿</div>
+        <div class="logo-text">Park<span>Ease</span></div>
+      </a>
+      <div class="footer-tagline">Smart parking for the modern city. Find, book, and pay — all in one place, all in seconds.</div>
+    </div>
+
+    <div>
+      <div class="footer-col-title">Product</div>
+      <ul class="footer-links">
+        <li><a href="/user/book-parking">🅿 Book Parking</a></li>
+        <li><a href="/user/parking-location">🗺 Parking Map</a></li>
+        <li><a href="/user/monthly-pass">🎫 Monthly Pass</a></li>
+        <li><a href="/user/my-bookings">📋 My Bookings</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="/about">ℹ️ About Us</a></li>
+        <li><a href="/blog">📰 Blog</a></li>
+        <li><a href="/careers">💼 Careers</a></li>
+        <li><a href="/press">📡 Press Kit</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="footer-col-title">Support</div>
+      <ul class="footer-links">
+        <li><a href="/user/contact">📞 Contact Us</a></li>
+        <li><a href="/faq">❓ FAQ</a></li>
+        <li><a href="/terms">📄 Terms of Service</a></li>
+        <li><a href="/privacy">🔒 Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-copy">&copy; 2026 <strong>ParkEase</strong> · Smart Parking Made Simple · Designed by <strong>Ajit</strong></div>
+    <div class="footer-ver">v2.0</div>
+  </div>
+</footer>
+
+
+<script>
+// ─── SCROLL REVEAL ───────────────────────────────────────────
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+revealEls.forEach(el => obs.observe(el));
+
+// ─── ACTIVE NAV ON SCROLL ────────────────────────────────────
+const sections = document.querySelectorAll('section[id], div[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) cur = s.id; });
+  navLinks.forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === '#' + cur) a.classList.add('active');
+  });
+});
+
+// ─── NAVBAR SHADOW ON SCROLL ─────────────────────────────────
+const navbar = document.querySelector('nav');
+window.addEventListener('scroll', () => {
+  navbar.style.boxShadow = window.scrollY > 10
+    ? '0 4px 30px rgba(10,14,26,0.12)'
+    : '0 2px 24px rgba(10,14,26,0.07)';
+});
+
+// ─── MOBILE MENU ─────────────────────────────────────────────
+function toggleMenu() {
+  const links = document.querySelector('.nav-links');
+  const cta   = document.querySelector('.nav-cta');
+  const isOpen = links.style.display === 'flex';
+  if (isOpen) {
+    links.style.display = ''; cta.style.display = '';
+  } else {
+    links.style.cssText = 'display:flex;flex-direction:column;position:fixed;top:72px;left:0;right:0;background:#fff;padding:20px 24px;gap:4px;border-bottom:1px solid #E5E7EB;box-shadow:0 8px 30px rgba(0,0,0,.1);z-index:998;';
+    cta.style.cssText = 'display:flex;position:fixed;top:auto;bottom:20px;left:50%;transform:translateX(-50%);z-index:999;gap:10px;';
+  }
+}
+
+// ─── SLOT CARD INTERACTION ───────────────────────────────────
+document.querySelectorAll('.slot.free').forEach(s => {
+  s.addEventListener('click', () => {
+    document.querySelectorAll('.slot').forEach(x => x.classList.remove('sel'));
+    s.classList.add('sel');
+    s.innerHTML = '⭐ ' + s.textContent.trim().replace('🅿 ','');
+  });
+});
+
+// ─── SMOOTH SCROLL ───────────────────────────────────────────
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// ─── COUNT UP ANIMATION ──────────────────────────────────────
+function animateCount(el, end, prefix='', suffix='') {
+  let start = 0, duration = 1800;
+  const step = () => {
+    start += end / (duration / 16);
+    if (start >= end) { el.textContent = prefix + end.toLocaleString('en-IN') + suffix; return; }
+    el.textContent = prefix + Math.floor(start).toLocaleString('en-IN') + suffix;
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const statsObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const items = [
+      { el: document.querySelectorAll('.stat-n')[0], end: 50000, suffix: '+' },
+      { el: document.querySelectorAll('.stat-n')[1], end: 200,   suffix: '+' },
+      { el: document.querySelectorAll('.stat-n')[2], end: 12000, suffix: '+' },
+    ];
+    items.forEach(i => { if(i.el) animateCount(i.el, i.end, '', i.suffix); });
+    statsObs.disconnect();
+  });
+}, { threshold: 0.3 });
+const statsBanner = document.querySelector('.stats-banner');
+if (statsBanner) statsObs.observe(statsBanner);
+</script>
+</body>
+</html>
